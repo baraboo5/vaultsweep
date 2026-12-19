@@ -24,3 +24,6 @@ Entries are workspace records, not authoritative runtime decisions.
 | 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-5-e2e.json | 2026-12-19-vaultsweep evidence task-5-e2e |
 | 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-5-ui-smoke.json | 2026-12-19-vaultsweep evidence task-5-ui-smoke |
 | 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-6-packaging.json | 2026-12-19-vaultsweep evidence task-6-packaging |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-7-docs-final.json | 2026-12-19-vaultsweep evidence task-7-docs-final |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/gate-input-pack.json | 2026-12-19-vaultsweep gate input pack |
+| 2026-12-19 | work | docs/aegis/work/2026-12-19-vaultsweep/proof-bundle.md | 2026-12-19-vaultsweep proof bundle |

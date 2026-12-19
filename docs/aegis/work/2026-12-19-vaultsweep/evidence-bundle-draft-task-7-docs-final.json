@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-7-final",
+  "type": "verification",
+  "source": "node --test --test-isolation=none; node scripts/ui-smoke.js (headless Edge); README local-link check; git diff --check",
+  "summary": "Final rerun after README/copy/polling changes: 46/46 tests passed, headless UI smoke passed and refreshed 7 screenshots, all 12 local README links exist, diff whitespace check clean. Remaining gaps are environmental: no Docker runtime, no live Unraid/Immich/model endpoint, no published GHCR image or namespace.",
+  "verifier": "lead agent, fresh local execution",
+  "sliceId": "task-7-docs-final",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}

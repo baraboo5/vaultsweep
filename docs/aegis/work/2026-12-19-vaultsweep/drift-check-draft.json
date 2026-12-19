@@ -5,11 +5,9 @@
   "baselineRefs": [
     "docs/aegis/plans/2026-12-19-vaultsweep-implementation.md"
   ],
-  "scopeStatus": "Task 6 within approved packaging scope; GHCR image and Unraid owner placeholders are documented and require user registry/repo",
-  "compatStatus": "Dockerfile target node:24-bookworm-slim and gosu verified from public metadata; actual container build still unverified",
-  "retirementStatus": "No alternative runtime path added",
-  "newRiskSignals": [
-    "No Docker runtime and no published image/registry namespace; README must state the GHCR owner placeholder and the exact publish/import steps."
-  ],
+  "scopeStatus": "All approved implementation tasks completed; scope respected",
+  "compatStatus": "Immich v4 contract implemented and mock-tested; live v4/model/Unraid validation remains external",
+  "retirementStatus": "No legacy code or compatibility fallback; ADR skipped because architecture is documented and not costly to reverse pre-release",
+  "newRiskSignals": [],
   "decision": "continue"
 }

@@ -1,15 +1,21 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
-  "currentTodo": "Task 7: README, runbook, final verification and closeout",
+  "currentTodo": "None — final closeout",
   "completedTodos": [
-    "Task 6: container and Unraid packaging"
+    "Task 1: project skeleton, configuration, and SQLite storage",
+    "Task 2: Immich and OpenAI-compatible model adapters",
+    "Task 3: scan worker, review state transitions, and recovery",
+    "Task 4: authenticated web app and review UI",
+    "Task 5: end-to-end harness and browser/UI smoke check",
+    "Task 6: Docker, Compose, Unraid template, publish workflow",
+    "Task 7: documentation and final verification"
   ],
-  "activeSlice": "task-7-docs-final",
+  "activeSlice": "complete",
   "evidenceRefs": [
-    "task-6: XML/YAML/shell validated; no container runtime"
+    "task-7-final: 46 tests + UI smoke + link/diff checks passed"
   ],
   "blockedOn": null,
-  "nextStep": "Write README and operations docs, run final full verification, inspect git/docs, and close out honestly with unverified deployment and model-accuracy limits.",
+  "nextStep": "No code work remains in this environment. Next external step: build/push image with user registry and run a small live Unraid/Immich/model trial.",
   "updatedAt": "2026-12-19"
 }

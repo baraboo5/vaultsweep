@@ -442,6 +442,8 @@
   }
 
   let refreshing = false;
+  let previousScanId = null;
+  let previousScanState = null;
   async function refreshStatus() {
     if (document.hidden || refreshing) {
       return;
@@ -450,6 +452,25 @@
     try {
       const status = await api('/api/status', { method: 'GET' });
       updateStatus(status);
+      const current = status.currentScan;
+      if (document.body.dataset.page === 'overview') {
+        if (previousScanId && !current) {
+          window.location.reload();
+          return;
+        }
+        if (
+          previousScanId &&
+          current &&
+          previousScanId === current.id &&
+          ['queued', 'running'].includes(previousScanState) &&
+          current.state === 'failed'
+        ) {
+          window.location.reload();
+          return;
+        }
+      }
+      previousScanId = current?.id ?? null;
+      previousScanState = current?.state ?? null;
     } catch {
       // Status polling is best-effort; explicit actions surface their own errors.
     } finally {

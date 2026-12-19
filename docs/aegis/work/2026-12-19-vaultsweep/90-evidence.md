@@ -70,3 +70,13 @@
 - Summary: Unraid XML parsed (13 Config entries); compose and workflow YAML parsed with expected keys; docker-entrypoint.sh passed bash -n; gosu is in Debian bookworm amd64/arm64 and node:24-bookworm-slim tag exists multi-arch. No Docker/Podman runtime exists here, so image build/run and live GHCR publish/Unraid import remain unverified.
 - Verifier: lead agent, fresh local validation + registry/doc lookup
 - Evidence status: evidence-finalized
+
+## EvidenceBundleDraft: task-7-docs-final
+
+- Artifact key: task-7-final
+- Slice ID: task-7-docs-final
+- Type: verification
+- Source: node --test --test-isolation=none; node scripts/ui-smoke.js (headless Edge); README local-link check; git diff --check
+- Summary: Final rerun after README/copy/polling changes: 46/46 tests passed, headless UI smoke passed and refreshed 7 screenshots, all 12 local README links exist, diff whitespace check clean. Remaining gaps are environmental: no Docker runtime, no live Unraid/Immich/model endpoint, no published GHCR image or namespace.
+- Verifier: lead agent, fresh local execution
+- Evidence status: evidence-finalized

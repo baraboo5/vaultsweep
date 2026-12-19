@@ -479,7 +479,7 @@ export function queuePage({ assets, counts, filter = 'all', page = 1, pages = 1,
       <div>
         <p class="eyebrow">Private review</p>
         <h1>Review queue</h1>
-        <p class="lede">Only the images you mark Move to Locked are sent to Immich. Keep leaves an image exactly where it is.</p>
+        <p class="lede">Only images you mark Move to Locked are changed in Immich. Keep leaves an image exactly where it is.</p>
       </div>
       ${assets.length ? `<div class="heading-actions">
         <button class="btn btn-secondary" type="button" id="reveal-toggle" aria-pressed="false">Reveal thumbnails</button>
@@ -599,7 +599,7 @@ export function activityPage({
       <div>
         <p class="eyebrow">Decisions and recovery</p>
         <h1>Activity</h1>
-        <p class="lede">A record of what was locked, kept, or needs another attempt. Locked images are never shown here because Immich protects them behind your PIN.</p>
+        <p class="lede">A record of what was locked, kept, or needs another attempt. Locked image previews are never shown here—Immich protects the files behind your PIN—but the review record stays for your audit.</p>
       </div>
     </section>
     <div class="queue-toolbar">

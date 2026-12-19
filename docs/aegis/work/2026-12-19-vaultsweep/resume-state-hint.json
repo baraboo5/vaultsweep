@@ -2,9 +2,15 @@
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
   "lastCheckpointRef": "docs/aegis/work/2026-12-19-vaultsweep/todo-checkpoint-draft.json",
-  "resumeInstruction": "Read the plan, packaging files, and test results, then implement task 7.",
+  "resumeInstruction": "Read README.md, unraid/vaultsweep.xml, and this checkpoint; external deployment/model validation remains.",
   "knownPartialWork": [
-    "Task 6: container and Unraid packaging"
+    "Task 1: project skeleton, configuration, and SQLite storage",
+    "Task 2: Immich and OpenAI-compatible model adapters",
+    "Task 3: scan worker, review state transitions, and recovery",
+    "Task 4: authenticated web app and review UI",
+    "Task 5: end-to-end harness and browser/UI smoke check",
+    "Task 6: Docker, Compose, Unraid template, publish workflow",
+    "Task 7: documentation and final verification"
   ],
   "mustReadBeforeContinuing": [
     "docs/aegis/work/2026-12-19-vaultsweep/10-intent.md",
