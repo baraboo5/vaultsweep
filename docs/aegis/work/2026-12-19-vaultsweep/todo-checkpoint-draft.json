@@ -1,15 +1,16 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
-  "currentTodo": "Task 2: Immich and OpenAI-compatible model adapters",
+  "currentTodo": "Task 3: scan worker, review transitions, and recovery",
   "completedTodos": [
-    "Task 1: project skeleton, configuration, and SQLite storage"
+    "Task 1: project skeleton, configuration, and SQLite storage",
+    "Task 2: Immich and OpenAI-compatible model adapters"
   ],
-  "activeSlice": "task-2-adapters",
+  "activeSlice": "task-3-worker-store",
   "evidenceRefs": [
-    "task-1: 9 tests passed"
+    "task-2: 16 tests passed"
   ],
   "blockedOn": null,
-  "nextStep": "Implement and test Immich v4 and model adapters.",
+  "nextStep": "Implement store, worker, lock transitions, and restart recovery with tests.",
   "updatedAt": "2026-12-19"
 }

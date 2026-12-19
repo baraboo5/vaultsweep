@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-2",
+  "type": "test",
+  "source": "node --test --test-isolation=none test/immich.test.js test/model.test.js",
+  "summary": "16/16 adapter tests passed: Immich v4 diagnostics, owner/predicate filtering, media streaming, minimal PATCH; model request shape, JSON parsing, conservative verdict mapping, error classification/redaction.",
+  "verifier": "lead agent, fresh local execution",
+  "sliceId": "task-2-adapters",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}

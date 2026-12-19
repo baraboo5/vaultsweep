@@ -2,9 +2,10 @@
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
   "lastCheckpointRef": "docs/aegis/work/2026-12-19-vaultsweep/todo-checkpoint-draft.json",
-  "resumeInstruction": "Read the plan, task 1 module APIs, then implement task 2.",
+  "resumeInstruction": "Read the plan, config/db APIs, and adapter interfaces, then implement task 3.",
   "knownPartialWork": [
-    "Task 1: project skeleton, configuration, and SQLite storage"
+    "Task 1: project skeleton, configuration, and SQLite storage",
+    "Task 2: Immich and OpenAI-compatible model adapters"
   ],
   "mustReadBeforeContinuing": [
     "docs/aegis/work/2026-12-19-vaultsweep/10-intent.md",

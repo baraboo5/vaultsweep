@@ -3,11 +3,13 @@
   "taskId": "2026-12-19-vaultsweep",
   "taskIntentRef": "docs/aegis/work/2026-12-19-vaultsweep/task-intent-draft.json",
   "baselineRefs": [
-    "docs/aegis/plans/2026-12-19-vaultsweep-implementation.md"
+    "Immich v4.0.0 source: search.service.ts, asset.service.ts, user.controller.ts, api-key.dto.ts"
   ],
-  "scopeStatus": "Task 1 within approved app skeleton scope",
-  "compatStatus": "No compatibility surface changed; URLs normalized for Immich v4 base",
-  "retirementStatus": "No legacy code introduced",
-  "newRiskSignals": [],
+  "scopeStatus": "Task 2 within approved adapter scope; owner-scoping added via user.read after verifying Immich v4 partner-search behavior",
+  "compatStatus": "Immich v4 structured search/media/PATCH contract encoded; older versions explicitly rejected",
+  "retirementStatus": "No legacy compatibility path",
+  "newRiskSignals": [
+    "Immich v4 search includes partner timeline assets by default; /users/me owner check prevents touching partner-owned images and adds user.read to the least-privilege key."
+  ],
   "decision": "continue"
 }
