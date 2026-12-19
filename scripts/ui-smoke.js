@@ -272,20 +272,6 @@ async function run() {
   let cdp = null;
   let browserCdp = null;
   try {
-    const loginResponse = await fetch(`${baseUrl}/login`, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: {
-        'content-type': 'application/x-www-form-urlencoded',
-        origin: baseUrl,
-      },
-      body: new URLSearchParams({ password: PASSWORD }),
-    });
-    assert.equal(loginResponse.status, 303, 'demo login should succeed');
-    const cookieHeader = loginResponse.headers.get('set-cookie');
-    const cookie = cookieHeader.split(';')[0];
-    const token = cookie.slice(cookie.indexOf('=') + 1);
-
     browser = spawn(
       browserPath,
       [
@@ -338,14 +324,6 @@ async function run() {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await cdp.send('Network.setCookie', {
-      name: 'vaultsweep_session',
-      value: token,
-      url: baseUrl,
-      httpOnly: true,
-      sameSite: 'Lax',
-    });
-
     const evaluate = async (expression) => {
       const result = await cdp.send('Runtime.evaluate', {
         expression,
@@ -378,6 +356,28 @@ async function run() {
       }
       throw new Error(`Browser condition timed out: ${expression}`);
     };
+
+    await navigate('/login');
+    await evaluate(`(() => {
+      const input = document.querySelector('#password');
+      input.value = ${JSON.stringify(PASSWORD)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return input.value.length;
+    })()`);
+    const loginLoaded = cdp.waitEvent('Page.loadEventFired');
+    const loginRequestEvent = cdp.waitEvent('Network.requestWillBeSent');
+    await evaluate("document.querySelector('.stack-form button[type=submit]').click()");
+    const loginRequest = (await loginRequestEvent).request;
+    await loginLoaded;
+    await delay(250);
+    const pathAfterLogin = await evaluate('location.pathname');
+    if (pathAfterLogin === '/login') {
+      const bodyText = await evaluate('document.body.innerText');
+      throw new Error(
+        `Browser login failed: ${String(bodyText).slice(0, 300)}\nPOST headers: origin=${loginRequest.headers.origin ?? loginRequest.headers.Origin ?? '(none)'} referer=${loginRequest.headers.referer ?? loginRequest.headers.Referer ?? '(none)'} host=${loginRequest.headers.host ?? loginRequest.headers.Host ?? '(none)'}`,
+      );
+    }
+    console.log(`Browser login form succeeded at ${pathAfterLogin}`);
 
     await navigate('/queue');
     assert.equal(await evaluate("document.querySelectorAll('.review-card').length"), 4);
@@ -434,7 +434,7 @@ async function run() {
     assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), true);
     await screenshot('queue-mobile.png');
 
-    console.log('UI smoke test passed: blur/reveal, selection, lock dialog, keep action, diagnostics, and mobile reflow.');
+    console.log('UI smoke test passed: browser password login, blur/reveal, selection, lock dialog, keep action, diagnostics, and mobile reflow.');
 
     // Graceful browser shutdown.
     if (versionInfo.webSocketDebuggerUrl) {

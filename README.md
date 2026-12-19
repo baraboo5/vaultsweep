@@ -197,7 +197,7 @@ Useful direct development run:
 node src/server.js
 ```
 
-For the UI smoke test, set `BROWSER_PATH` if Edge/Chrome is not in a standard location. The script starts a local-only server with seeded demo data, uses headless browser automation to click through blur/reveal, selection, the lock dialog, Keep, diagnostics, and a 390 px mobile viewport, and writes updated screenshots to `docs/screenshots/`. Linux CI without a browser should skip it. The GitHub workflow runs the unit/E2E suite on Node 24 before publishing the image.
+For the UI smoke test, set `BROWSER_PATH` if Edge/Chrome is not in a standard location. The script starts a local-only server with seeded demo data, submits the password login form in a headless browser, then clicks through blur/reveal, selection, the lock dialog, Keep, diagnostics, and a 390 px mobile viewport, and writes updated screenshots to `docs/screenshots/`. Linux CI without a browser should skip it. The GitHub workflow runs the unit/E2E suite on Node 24 before publishing the image.
 
 ### Project layout
 
