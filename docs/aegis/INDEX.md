@@ -20,3 +20,4 @@ Entries are workspace records, not authoritative runtime decisions.
 | 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/resume-state-hint.json | 2026-12-19-vaultsweep resume state hint |
 | 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-2-adapters.json | 2026-12-19-vaultsweep evidence task-2-adapters |
 | 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-3-worker-store.json | 2026-12-19-vaultsweep evidence task-3-worker-store |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-4-web-ui.json | 2026-12-19-vaultsweep evidence task-4-web-ui |

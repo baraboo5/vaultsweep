@@ -3,11 +3,11 @@
   "taskId": "2026-12-19-vaultsweep",
   "taskIntentRef": "docs/aegis/work/2026-12-19-vaultsweep/task-intent-draft.json",
   "baselineRefs": [
-    "docs/aegis/plans/2026-12-19-vaultsweep-implementation.md"
+    "ui-ux-governance experience rules: explicit confirmation, readable states, progress, accessible labels/focus, recovery"
   ],
-  "scopeStatus": "Task 3 matches the approved worker/persistence boundary",
-  "compatStatus": "Lock intent persisted before idempotent PATCH; errors never treated as safe",
-  "retirementStatus": "No fallback or legacy state path introduced",
+  "scopeStatus": "Task 4 matches approved server-rendered private review UI scope",
+  "compatStatus": "Browser features use no inline script/style under CSP; all actions use authenticated same-origin APIs",
+  "retirementStatus": "No parallel UI or legacy route introduced",
   "newRiskSignals": [],
   "decision": "continue"
 }

@@ -1,17 +1,15 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
-  "currentTodo": "Task 4: authenticated web app and review UI",
+  "currentTodo": "Task 5: end-to-end harness and browser/UI smoke check",
   "completedTodos": [
-    "Task 1: project skeleton, configuration, and SQLite storage",
-    "Task 2: Immich and OpenAI-compatible model adapters",
-    "Task 3: scan worker, review state transitions, and recovery"
+    "Task 4: authenticated web app and review UI"
   ],
-  "activeSlice": "task-4-web-ui",
+  "activeSlice": "task-5-e2e",
   "evidenceRefs": [
-    "task-3: 9 tests passed; 34 total"
+    "task-4: 10 tests passed; 44 total"
   ],
   "blockedOn": null,
-  "nextStep": "Implement auth, HTTP routes, HTML pages, static assets, and web tests.",
+  "nextStep": "Add fake-service end-to-end test, run seeded local app smoke check, and inspect rendered UI.",
   "updatedAt": "2026-12-19"
 }

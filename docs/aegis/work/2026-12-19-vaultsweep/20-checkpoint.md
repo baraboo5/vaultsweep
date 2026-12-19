@@ -2,6 +2,19 @@
 
 ## Current Checkpoint
 
+- Current todo: Task 5: end-to-end harness and browser/UI smoke check
+- Active slice: task-5-e2e
+- Completed todos:
+- Task 4: authenticated web app and review UI
+- Evidence refs:
+- task-4: 10 tests passed; 44 total
+- Blocked on: none
+- Next step: Add fake-service end-to-end test, run seeded local app smoke check, and inspect rendered UI.
+
+## Recent Checkpoint History
+
+## Checkpoint Update
+
 - Current todo: Task 4: authenticated web app and review UI
 - Active slice: task-4-web-ui
 - Completed todos:
@@ -12,9 +25,6 @@
 - task-3: 9 tests passed; 34 total
 - Blocked on: none
 - Next step: Implement auth, HTTP routes, HTML pages, static assets, and web tests.
-
-## Recent Checkpoint History
-
 ## Checkpoint Update
 
 - Current todo: Task 3: scan worker, review transitions, and recovery
@@ -39,9 +49,9 @@
 
 ## DriftCheckDraft
 
-- Scope status: Task 3 matches the approved worker/persistence boundary
-- Compatibility status: Lock intent persisted before idempotent PATCH; errors never treated as safe
-- Retirement status: No fallback or legacy state path introduced
+- Scope status: Task 4 matches approved server-rendered private review UI scope
+- Compatibility status: Browser features use no inline script/style under CSP; all actions use authenticated same-origin APIs
+- Retirement status: No parallel UI or legacy route introduced
 - New risk signals:
 - none
 - Advisory decision: continue
@@ -53,4 +63,13 @@
 - Retirement status: No legacy compatibility path
 - New risk signals:
 - Immich v4 search includes partner timeline assets by default; /users/me owner check prevents touching partner-owned images and adds user.read to the least-privilege key.
+- Advisory decision: continue
+
+## DriftCheckDraft
+
+- Scope status: Task 3 matches the approved worker/persistence boundary
+- Compatibility status: Lock intent persisted before idempotent PATCH; errors never treated as safe
+- Retirement status: No fallback or legacy state path introduced
+- New risk signals:
+- none
 - Advisory decision: continue

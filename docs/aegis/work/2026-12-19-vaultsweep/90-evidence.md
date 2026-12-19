@@ -30,3 +30,13 @@
 - Summary: 9/9 worker tests passed (34/34 total so far): scan paging, no-lock-before-approval, idempotent review/lock transitions, failure visibility/retry, incremental/policy/force rescan, pause/resume/cancel, cursor-loop rejection, and restart reconciliation.
 - Verifier: lead agent, fresh local execution
 - Evidence status: evidence-finalized
+
+## EvidenceBundleDraft: task-4-web-ui
+
+- Artifact key: task-4
+- Slice ID: task-4-web-ui
+- Type: test
+- Source: node --test --test-isolation=none test/auth.test.js test/server.test.js
+- Summary: 10/10 auth+server tests passed (44 total): hashed sessions, expiry/rotation/throttling, escaped queue rendering, blurred thumbnails, protected previews, same-origin mutation guards, review/scan APIs, diagnostics, logout.
+- Verifier: lead agent, fresh local execution
+- Evidence status: evidence-finalized

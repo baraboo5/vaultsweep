@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-4",
+  "type": "test",
+  "source": "node --test --test-isolation=none test/auth.test.js test/server.test.js",
+  "summary": "10/10 auth+server tests passed (44 total): hashed sessions, expiry/rotation/throttling, escaped queue rendering, blurred thumbnails, protected previews, same-origin mutation guards, review/scan APIs, diagnostics, logout.",
+  "verifier": "lead agent, fresh local execution",
+  "sliceId": "task-4-web-ui",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}
