@@ -14,9 +14,9 @@ VaultSweep is a zero-runtime-dependency Node.js 24 app with a password-protected
 
 ## Boundary and residual risk
 
-- No Docker/Podman runtime exists here, so the image was not built or run. `node:24-bookworm-slim` and Debian `gosu` availability were confirmed from public metadata, not exercised.
+- At implementation closeout no Docker/Podman runtime existed here, so the image was not built or run in this workspace. Later on 2026-12-19 the repository was pushed to `baraboo5/vaultsweep`; GitHub Actions run 50551185182 passed the test suite and published the public multi-architecture image. An anonymous GHCR manifest check returned the OCI index for `linux/amd64` and `linux/arm64`. The container has still not been run here.
 - No live Immich v4, local vision model, or Unraid host was available. The Immich adapter was written against the v4.0.0 server source/OpenAPI contract and mock-tested.
-- No GHCR image was published and no registry owner was supplied. The Unraid template's `YOUR_GITHUB_OWNER` placeholders must be replaced after publishing.
+- The Unraid template now points at `ghcr.io/baraboo5/vaultsweep:latest`; the earlier owner placeholder was replaced after publishing.
 - Model accuracy is inherently variable; the design compensates with manual approval and an explicit `uncertain` verdict but cannot guarantee detection.
 
 ## Change and compatibility notes
@@ -26,8 +26,7 @@ VaultSweep is a zero-runtime-dependency Node.js 24 app with a password-protected
 
 ## Next external steps
 
-1. With user-supplied repository/registry access, push and let GitHub Actions publish the image, then set package visibility or authenticate Unraid.
-2. Replace the template owner placeholder and install with a small trial library.
-3. Press **Setup → Test connections**, scan a small batch, approve one image, and verify it appears in Immich's PIN-protected Locked Folder.
+1. Import the updated Unraid template and supply the app password, Immich API key, and model endpoint.
+2. Install with a small trial library, press **Setup → Test connections**, scan a small batch, approve one image, and verify it appears in Immich's PIN-protected Locked Folder.
 
 Method Pack output does not grant completion authority.

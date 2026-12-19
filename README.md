@@ -58,15 +58,16 @@ The **Setup → Test connections** button verifies that Immich answers as v4, yo
 
 ## Unraid installation
 
-There is no Community Applications listing yet, and **no image has been published from this workspace**. The Unraid template in [`unraid/vaultsweep.xml`](unraid/vaultsweep.xml) contains `YOUR_GITHUB_OWNER` placeholders until you publish the image.
+The container image is published at [`ghcr.io/baraboo5/vaultsweep:latest`](https://github.com/baraboo5/vaultsweep/pkgs/container/vaultsweep) for `linux/amd64` and `linux/arm64`. There is no Community Applications listing yet, so import the template manually:
 
-### Option A — publish to GHCR, then import the template
+1. Copy [`unraid/vaultsweep.xml`](unraid/vaultsweep.xml) to the Unraid flash drive at `/boot/config/plugins/dockerMan/templates-user/my-VaultSweep.xml`.
+2. In Unraid, go to **Docker → Add Container**, choose the **VaultSweep** template, fill in the fields, and click **Apply**.
 
-1. Create a GitHub repository named `vaultsweep` and push this project to its `main` branch.
-2. The [`Test and publish container image`](.github/workflows/publish-image.yml) workflow runs the tests and publishes a multi-architecture image to `ghcr.io/<owner>/vaultsweep`. When it finishes, set the package visibility to public in GitHub Packages, or authenticate the Unraid host with `docker login ghcr.io` before pulling a private image.
-3. Replace every `YOUR_GITHUB_OWNER` in [`unraid/vaultsweep.xml`](unraid/vaultsweep.xml) with your GitHub owner. Keep the repository name as `vaultsweep`, or update the image/repository URLs if you used a different name.
-4. Copy the edited XML to the Unraid flash drive at `/boot/config/plugins/dockerMan/templates-user/my-VaultSweep.xml`.
-5. In Unraid, go to **Docker → Add Container**, choose the **VaultSweep** template, fill in the fields, and click **Apply**.
+The template and the [`Test and publish container image`](.github/workflows/publish-image.yml) workflow are already set up for the [`baraboo5/vaultsweep`](https://github.com/baraboo5/vaultsweep) repository. If you fork it under another owner or repository name, update the image and GitHub URLs in the template and let your fork's workflow publish its own image. To pull the public image directly without the template:
+
+```bash
+docker pull ghcr.io/baraboo5/vaultsweep:latest
+```
 
 The template defaults to:
 
@@ -78,7 +79,7 @@ Required fields: app password, Immich URL and API key, local model base URL, and
 
 > `localhost` inside the container is not the Unraid host. Use the Unraid host's LAN IP (or a Docker network where both container names resolve) for `IMMICH_URL` and `OPENAI_BASE_URL`.
 
-### Option B — build locally on Unraid
+### Alternative — build locally on Unraid
 
 Copy this repository to the Unraid host, then run:
 
@@ -210,14 +211,14 @@ For the UI smoke test, set `BROWSER_PATH` if Edge/Chrome is not in a standard lo
 | `test/` | Unit, auth/HTTP, worker, and mock-service end-to-end tests |
 | `scripts/ui-smoke.js` | Optional headless-browser UI smoke test and screenshot capture |
 | `Dockerfile`, `docker-entrypoint.sh`, `docker-compose.yml` | Container runtime |
-| `unraid/vaultsweep.xml` | Unraid Docker template (replace owner placeholder after publishing) |
+| `unraid/vaultsweep.xml` | Unraid Docker template pointed at the published GHCR image |
 | `.github/workflows/publish-image.yml` | Tests then builds/pushes multi-arch image to GHCR on `main` and version tags |
 
 ### Verified here vs. still environment-dependent
 
 This build has been exercised locally with the full unit/HTTP/worker suite, a mock Immich + mock OpenAI end-to-end workflow (including restart, incremental scan, and a failed Locked move retry), and a real headless Chromium/Edge UI smoke test. The Immich calls were written against the v4.0.0 server source/OpenAPI contract.
 
-Not verified in this workspace: pulling/building the Docker image (no container runtime installed here), installing on a live Unraid host, calling a real Immich server or real vision model, and publishing to GHCR. Those need your Unraid host, model endpoint, GitHub repository, and registry access. Start with a small test library and confirm the review and Locked flow before scanning a large library.
+GitHub Actions ran the test suite and built/pushed the multi-architecture image; an anonymous GHCR manifest check confirmed `linux/amd64` and `linux/arm64` images are published. Not verified in this workspace: running the container, installing on a live Unraid host, or calling a real Immich server or real vision model. Start with a small test library and confirm the review and Locked flow before scanning a large library.
 
 ## Screenshots
 

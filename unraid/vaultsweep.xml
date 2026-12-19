@@ -1,19 +1,19 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>VaultSweep</Name>
-  <Repository>ghcr.io/YOUR_GITHUB_OWNER/vaultsweep:latest</Repository>
-  <Registry>https://github.com/YOUR_GITHUB_OWNER/vaultsweep/pkgs/container/vaultsweep</Registry>
+  <Repository>ghcr.io/baraboo5/vaultsweep:latest</Repository>
+  <Registry>https://github.com/baraboo5/vaultsweep/pkgs/container/vaultsweep</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/YOUR_GITHUB_OWNER/vaultsweep/issues</Support>
-  <Project>https://github.com/YOUR_GITHUB_OWNER/vaultsweep</Project>
-  <Overview>Private NSFW review queue for Immich v4. VaultSweep sends Immich previews to your local OpenAI-compatible vision model, collects flagged and uncertain images in a password-protected review screen, and moves only the images you approve into Immich's Locked Folder. It never deletes or unlocks assets. Review the README before first launch, and replace YOUR_GITHUB_OWNER and publish the image to GHCR first (or build vaultsweep:local and change the Repository).</Overview>
+  <Support>https://github.com/baraboo5/vaultsweep/issues</Support>
+  <Project>https://github.com/baraboo5/vaultsweep</Project>
+  <Overview>Private NSFW review queue for Immich v4. VaultSweep sends Immich previews to your local OpenAI-compatible vision model, collects flagged and uncertain images in a password-protected review screen, and moves only the images you approve into Immich's Locked Folder. It never deletes or unlocks assets. The image is published at ghcr.io/baraboo5/vaultsweep:latest. Review the README before first launch.</Overview>
   <Category>Tools: Productivity</Category>
-  <Icon>https://raw.githubusercontent.com/YOUR_GITHUB_OWNER/vaultsweep/main/src/static/favicon.svg</Icon>
+  <Icon>https://raw.githubusercontent.com/baraboo5/vaultsweep/main/src/static/favicon.svg</Icon>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/YOUR_GITHUB_OWNER/vaultsweep/main/unraid/vaultsweep.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/baraboo5/vaultsweep/main/unraid/vaultsweep.xml</TemplateURL>
   <ExtraParams/>
   <PostArgs/>
   <CPUset/>
