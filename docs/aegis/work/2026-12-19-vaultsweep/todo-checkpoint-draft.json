@@ -1,16 +1,17 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
-  "currentTodo": "Task 3: scan worker, review transitions, and recovery",
+  "currentTodo": "Task 4: authenticated web app and review UI",
   "completedTodos": [
     "Task 1: project skeleton, configuration, and SQLite storage",
-    "Task 2: Immich and OpenAI-compatible model adapters"
+    "Task 2: Immich and OpenAI-compatible model adapters",
+    "Task 3: scan worker, review state transitions, and recovery"
   ],
-  "activeSlice": "task-3-worker-store",
+  "activeSlice": "task-4-web-ui",
   "evidenceRefs": [
-    "task-2: 16 tests passed"
+    "task-3: 9 tests passed; 34 total"
   ],
   "blockedOn": null,
-  "nextStep": "Implement store, worker, lock transitions, and restart recovery with tests.",
+  "nextStep": "Implement auth, HTTP routes, HTML pages, static assets, and web tests.",
   "updatedAt": "2026-12-19"
 }

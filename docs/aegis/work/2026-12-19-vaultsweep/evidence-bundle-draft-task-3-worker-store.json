@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-3",
+  "type": "test",
+  "source": "node --test --test-isolation=none test/worker.test.js",
+  "summary": "9/9 worker tests passed (34/34 total so far): scan paging, no-lock-before-approval, idempotent review/lock transitions, failure visibility/retry, incremental/policy/force rescan, pause/resume/cancel, cursor-loop rejection, and restart reconciliation.",
+  "verifier": "lead agent, fresh local execution",
+  "sliceId": "task-3-worker-store",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}

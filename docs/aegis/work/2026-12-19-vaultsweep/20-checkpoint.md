@@ -2,6 +2,21 @@
 
 ## Current Checkpoint
 
+- Current todo: Task 4: authenticated web app and review UI
+- Active slice: task-4-web-ui
+- Completed todos:
+- Task 1: project skeleton, configuration, and SQLite storage
+- Task 2: Immich and OpenAI-compatible model adapters
+- Task 3: scan worker, review state transitions, and recovery
+- Evidence refs:
+- task-3: 9 tests passed; 34 total
+- Blocked on: none
+- Next step: Implement auth, HTTP routes, HTML pages, static assets, and web tests.
+
+## Recent Checkpoint History
+
+## Checkpoint Update
+
 - Current todo: Task 3: scan worker, review transitions, and recovery
 - Active slice: task-3-worker-store
 - Completed todos:
@@ -11,9 +26,6 @@
 - task-2: 16 tests passed
 - Blocked on: none
 - Next step: Implement store, worker, lock transitions, and restart recovery with tests.
-
-## Recent Checkpoint History
-
 ## Checkpoint Update
 
 - Current todo: Task 2: Immich and OpenAI-compatible model adapters
@@ -24,6 +36,15 @@
 - task-1: 9 tests passed
 - Blocked on: none
 - Next step: Implement and test Immich v4 and model adapters.
+
+## DriftCheckDraft
+
+- Scope status: Task 3 matches the approved worker/persistence boundary
+- Compatibility status: Lock intent persisted before idempotent PATCH; errors never treated as safe
+- Retirement status: No fallback or legacy state path introduced
+- New risk signals:
+- none
+- Advisory decision: continue
 
 ## DriftCheckDraft
 
