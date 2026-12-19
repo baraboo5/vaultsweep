@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+.gitattributes
+docs
+test
+scripts
+node_modules
+data
+.data
+*.db
+*.db-shm
+*.db-wal
+.env
+coverage

@@ -60,3 +60,13 @@
 - Summary: Seeded real server exercised in headless browser: blurred thumbs default, reveal transition to filter none, selection enables bulk action, lock confirmation dialog, Keep reload decrements queue, diagnostics render, mobile 390px has no horizontal overflow; 7 screenshots captured.
 - Verifier: lead agent, fresh headless browser execution
 - Evidence status: evidence-finalized
+
+## EvidenceBundleDraft: task-6-packaging
+
+- Artifact key: task-6-packaging
+- Slice ID: task-6-packaging
+- Type: validation
+- Source: python xml.etree + PyYAML parse + bash -n + registry/package metadata lookup
+- Summary: Unraid XML parsed (13 Config entries); compose and workflow YAML parsed with expected keys; docker-entrypoint.sh passed bash -n; gosu is in Debian bookworm amd64/arm64 and node:24-bookworm-slim tag exists multi-arch. No Docker/Podman runtime exists here, so image build/run and live GHCR publish/Unraid import remain unverified.
+- Verifier: lead agent, fresh local validation + registry/doc lookup
+- Evidence status: evidence-finalized

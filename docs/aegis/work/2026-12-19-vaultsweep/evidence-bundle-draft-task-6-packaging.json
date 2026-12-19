@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-6-packaging",
+  "type": "validation",
+  "source": "python xml.etree + PyYAML parse + bash -n + registry/package metadata lookup",
+  "summary": "Unraid XML parsed (13 Config entries); compose and workflow YAML parsed with expected keys; docker-entrypoint.sh passed bash -n; gosu is in Debian bookworm amd64/arm64 and node:24-bookworm-slim tag exists multi-arch. No Docker/Podman runtime exists here, so image build/run and live GHCR publish/Unraid import remain unverified.",
+  "verifier": "lead agent, fresh local validation + registry/doc lookup",
+  "sliceId": "task-6-packaging",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}

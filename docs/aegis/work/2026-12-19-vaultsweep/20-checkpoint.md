@@ -2,6 +2,19 @@
 
 ## Current Checkpoint
 
+- Current todo: Task 7: README, runbook, final verification and closeout
+- Active slice: task-7-docs-final
+- Completed todos:
+- Task 6: container and Unraid packaging
+- Evidence refs:
+- task-6: XML/YAML/shell validated; no container runtime
+- Blocked on: none
+- Next step: Write README and operations docs, run final full verification, inspect git/docs, and close out honestly with unverified deployment and model-accuracy limits.
+
+## Recent Checkpoint History
+
+## Checkpoint Update
+
 - Current todo: Task 6: Docker, Compose, Unraid template, publish workflow
 - Active slice: task-6-packaging
 - Completed todos:
@@ -10,9 +23,6 @@
 - task-5: 46 tests + headless UI smoke passed
 - Blocked on: none
 - Next step: Create container runtime files, Unraid XML, env example, and GHCR workflow; validate what the environment permits.
-
-## Recent Checkpoint History
-
 ## Checkpoint Update
 
 - Current todo: Task 5: end-to-end harness and browser/UI smoke check
@@ -59,11 +69,11 @@
 
 ## DriftCheckDraft
 
-- Scope status: Task 5 matches approved verification scope; demo screenshots use illustrated placeholders and are clearly labelled
-- Compatibility status: UI verified in real headless browser; real Unraid/Immich/model still unverified
-- Retirement status: Smoke script is an optional verification tool, not a product path
+- Scope status: Task 6 within approved packaging scope; GHCR image and Unraid owner placeholders are documented and require user registry/repo
+- Compatibility status: Dockerfile target node:24-bookworm-slim and gosu verified from public metadata; actual container build still unverified
+- Retirement status: No alternative runtime path added
 - New risk signals:
-- none
+- No Docker runtime and no published image/registry namespace; README must state the GHCR owner placeholder and the exact publish/import steps.
 - Advisory decision: continue
 
 ## DriftCheckDraft
@@ -89,6 +99,15 @@
 - Scope status: Task 4 matches approved server-rendered private review UI scope
 - Compatibility status: Browser features use no inline script/style under CSP; all actions use authenticated same-origin APIs
 - Retirement status: No parallel UI or legacy route introduced
+- New risk signals:
+- none
+- Advisory decision: continue
+
+## DriftCheckDraft
+
+- Scope status: Task 5 matches approved verification scope; demo screenshots use illustrated placeholders and are clearly labelled
+- Compatibility status: UI verified in real headless browser; real Unraid/Immich/model still unverified
+- Retirement status: Smoke script is an optional verification tool, not a product path
 - New risk signals:
 - none
 - Advisory decision: continue

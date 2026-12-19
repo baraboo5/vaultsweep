@@ -1,0 +1,17 @@
+name: vaultsweep
+
+services:
+  vaultsweep:
+    build: .
+    image: vaultsweep:local
+    container_name: vaultsweep
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /config
+      PORT: 8080
+    ports:
+      - "${VAULTSWEEP_PORT:-8080}:8080"
+    volumes:
+      - ./config:/config

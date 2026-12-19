@@ -1,15 +1,15 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
-  "currentTodo": "Task 6: Docker, Compose, Unraid template, publish workflow",
+  "currentTodo": "Task 7: README, runbook, final verification and closeout",
   "completedTodos": [
-    "Task 5: end-to-end harness and browser/UI smoke check"
+    "Task 6: container and Unraid packaging"
   ],
-  "activeSlice": "task-6-packaging",
+  "activeSlice": "task-7-docs-final",
   "evidenceRefs": [
-    "task-5: 46 tests + headless UI smoke passed"
+    "task-6: XML/YAML/shell validated; no container runtime"
   ],
   "blockedOn": null,
-  "nextStep": "Create container runtime files, Unraid XML, env example, and GHCR workflow; validate what the environment permits.",
+  "nextStep": "Write README and operations docs, run final full verification, inspect git/docs, and close out honestly with unverified deployment and model-accuracy limits.",
   "updatedAt": "2026-12-19"
 }
