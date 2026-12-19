@@ -133,7 +133,7 @@ test('searchImagesPage sends the v4 filter and clamps results to own eligible im
   assert.equal(requestBody.size, 50);
   assert.equal(requestBody.withStacked, true);
   assert.equal(requestBody.withExif, false);
-  assert.equal(requestBody.withDeleted, false);
+  assert.equal(Object.hasOwn(requestBody, 'withDeleted'), false);
   assert.deepEqual(requestBody.orderBy, { field: 'fileCreatedAt', direction: 'desc' });
   assert.deepEqual(page.items.map((item) => item.id), ['own-1', 'own-2', 'own-3']);
   assert.deepEqual(page.items[0], {

@@ -253,13 +253,15 @@ export class ImmichClient {
     if (!ownerId) {
       throw new UpstreamError('immich', 'usage', 'An owner ID is required before searching Immich.');
     }
+    // Immich v4 rejects deprecated flat fields such as `withDeleted` when they
+    // are combined with `filter` and `orderBy`. The filter already excludes
+    // hidden, locked, and offline items; deleted items are excluded by default.
     const body = {
       filter: SCAN_FILTER,
       orderBy: { field: 'fileCreatedAt', direction: 'desc' },
       size: Math.min(Math.max(Number(limit) || 1000, 1), 1000),
       withStacked: true,
       withExif: false,
-      withDeleted: false,
       ...(cursor ? { cursor } : {}),
     };
     const data = await this.#json('/search/metadata', {

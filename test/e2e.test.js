@@ -75,6 +75,11 @@ async function startFakeImmich({ initialAssets, failLockOnce = [] }) {
     if (req.method === 'POST' && url.pathname === '/api/search/metadata') {
       const body = await readJsonBody(req);
       state.searches.push(body);
+      if (Object.hasOwn(body, 'withDeleted')) {
+        return sendJson(res, 400, {
+          message: 'Deprecated field withDeleted cannot be combined with filter/orderBy',
+        });
+      }
       if (body.filter?.type?.eq !== 'IMAGE' || !body.filter?.visibility?.notIn?.includes('locked')) {
         return sendJson(res, 400, { message: 'Unexpected search filter' });
       }
