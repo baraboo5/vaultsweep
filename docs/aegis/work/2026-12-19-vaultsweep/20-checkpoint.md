@@ -2,6 +2,19 @@
 
 ## Current Checkpoint
 
+- Current todo: Task 6: Docker, Compose, Unraid template, publish workflow
+- Active slice: task-6-packaging
+- Completed todos:
+- Task 5: end-to-end harness and browser/UI smoke check
+- Evidence refs:
+- task-5: 46 tests + headless UI smoke passed
+- Blocked on: none
+- Next step: Create container runtime files, Unraid XML, env example, and GHCR workflow; validate what the environment permits.
+
+## Recent Checkpoint History
+
+## Checkpoint Update
+
 - Current todo: Task 5: end-to-end harness and browser/UI smoke check
 - Active slice: task-5-e2e
 - Completed todos:
@@ -10,9 +23,6 @@
 - task-4: 10 tests passed; 44 total
 - Blocked on: none
 - Next step: Add fake-service end-to-end test, run seeded local app smoke check, and inspect rendered UI.
-
-## Recent Checkpoint History
-
 ## Checkpoint Update
 
 - Current todo: Task 4: authenticated web app and review UI
@@ -49,9 +59,9 @@
 
 ## DriftCheckDraft
 
-- Scope status: Task 4 matches approved server-rendered private review UI scope
-- Compatibility status: Browser features use no inline script/style under CSP; all actions use authenticated same-origin APIs
-- Retirement status: No parallel UI or legacy route introduced
+- Scope status: Task 5 matches approved verification scope; demo screenshots use illustrated placeholders and are clearly labelled
+- Compatibility status: UI verified in real headless browser; real Unraid/Immich/model still unverified
+- Retirement status: Smoke script is an optional verification tool, not a product path
 - New risk signals:
 - none
 - Advisory decision: continue
@@ -70,6 +80,15 @@
 - Scope status: Task 3 matches the approved worker/persistence boundary
 - Compatibility status: Lock intent persisted before idempotent PATCH; errors never treated as safe
 - Retirement status: No fallback or legacy state path introduced
+- New risk signals:
+- none
+- Advisory decision: continue
+
+## DriftCheckDraft
+
+- Scope status: Task 4 matches approved server-rendered private review UI scope
+- Compatibility status: Browser features use no inline script/style under CSP; all actions use authenticated same-origin APIs
+- Retirement status: No parallel UI or legacy route introduced
 - New risk signals:
 - none
 - Advisory decision: continue

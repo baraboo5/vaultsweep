@@ -3,11 +3,11 @@
   "taskId": "2026-12-19-vaultsweep",
   "taskIntentRef": "docs/aegis/work/2026-12-19-vaultsweep/task-intent-draft.json",
   "baselineRefs": [
-    "ui-ux-governance experience rules: explicit confirmation, readable states, progress, accessible labels/focus, recovery"
+    "docs/aegis/plans/2026-12-19-vaultsweep-implementation.md"
   ],
-  "scopeStatus": "Task 4 matches approved server-rendered private review UI scope",
-  "compatStatus": "Browser features use no inline script/style under CSP; all actions use authenticated same-origin APIs",
-  "retirementStatus": "No parallel UI or legacy route introduced",
+  "scopeStatus": "Task 5 matches approved verification scope; demo screenshots use illustrated placeholders and are clearly labelled",
+  "compatStatus": "UI verified in real headless browser; real Unraid/Immich/model still unverified",
+  "retirementStatus": "Smoke script is an optional verification tool, not a product path",
   "newRiskSignals": [],
   "decision": "continue"
 }

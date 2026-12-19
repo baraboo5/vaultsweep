@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-5-ui-smoke",
+  "type": "manual",
+  "source": "node scripts/ui-smoke.js with local headless Edge (sandbox escalation for browser IPC)",
+  "summary": "Seeded real server exercised in headless browser: blurred thumbs default, reveal transition to filter none, selection enables bulk action, lock confirmation dialog, Keep reload decrements queue, diagnostics render, mobile 390px has no horizontal overflow; 7 screenshots captured.",
+  "verifier": "lead agent, fresh headless browser execution",
+  "sliceId": "task-5-ui-smoke",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}

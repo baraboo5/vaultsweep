@@ -40,3 +40,23 @@
 - Summary: 10/10 auth+server tests passed (44 total): hashed sessions, expiry/rotation/throttling, escaped queue rendering, blurred thumbnails, protected previews, same-origin mutation guards, review/scan APIs, diagnostics, logout.
 - Verifier: lead agent, fresh local execution
 - Evidence status: evidence-finalized
+
+## EvidenceBundleDraft: task-5-e2e
+
+- Artifact key: task-5-e2e
+- Slice ID: task-5-e2e
+- Type: test
+- Source: node --test --test-isolation=none
+- Summary: 46/46 tests passed including fake Immich/OpenAI E2E: scan, queue, keep, explicit-lock-only writes, restart persistence, incremental scan, lock failure/retry, no image files stored.
+- Verifier: lead agent, fresh local execution
+- Evidence status: evidence-finalized
+
+## EvidenceBundleDraft: task-5-ui-smoke
+
+- Artifact key: task-5-ui-smoke
+- Slice ID: task-5-ui-smoke
+- Type: manual
+- Source: node scripts/ui-smoke.js with local headless Edge (sandbox escalation for browser IPC)
+- Summary: Seeded real server exercised in headless browser: blurred thumbs default, reveal transition to filter none, selection enables bulk action, lock confirmation dialog, Keep reload decrements queue, diagnostics render, mobile 390px has no horizontal overflow; 7 screenshots captured.
+- Verifier: lead agent, fresh headless browser execution
+- Evidence status: evidence-finalized

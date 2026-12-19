@@ -1,15 +1,15 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-12-19-vaultsweep",
-  "currentTodo": "Task 5: end-to-end harness and browser/UI smoke check",
+  "currentTodo": "Task 6: Docker, Compose, Unraid template, publish workflow",
   "completedTodos": [
-    "Task 4: authenticated web app and review UI"
+    "Task 5: end-to-end harness and browser/UI smoke check"
   ],
-  "activeSlice": "task-5-e2e",
+  "activeSlice": "task-6-packaging",
   "evidenceRefs": [
-    "task-4: 10 tests passed; 44 total"
+    "task-5: 46 tests + headless UI smoke passed"
   ],
   "blockedOn": null,
-  "nextStep": "Add fake-service end-to-end test, run seeded local app smoke check, and inspect rendered UI.",
+  "nextStep": "Create container runtime files, Unraid XML, env example, and GHCR workflow; validate what the environment permits.",
   "updatedAt": "2026-12-19"
 }

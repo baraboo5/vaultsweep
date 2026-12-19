@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-5-e2e",
+  "type": "test",
+  "source": "node --test --test-isolation=none",
+  "summary": "46/46 tests passed including fake Immich/OpenAI E2E: scan, queue, keep, explicit-lock-only writes, restart persistence, incremental scan, lock failure/retry, no image files stored.",
+  "verifier": "lead agent, fresh local execution",
+  "sliceId": "task-5-e2e",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}

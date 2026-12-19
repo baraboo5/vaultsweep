@@ -12,6 +12,7 @@
     "start": "node src/server.js",
     "test": "node --test --test-isolation=none",
     "test:isolated": "node --test",
-    "test:e2e": "node --test --test-isolation=none test/e2e.test.js"
+    "test:e2e": "node --test --test-isolation=none test/e2e.test.js",
+    "test:ui": "node scripts/ui-smoke.js"
   }
 }

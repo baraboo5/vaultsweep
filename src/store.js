@@ -28,10 +28,6 @@ function mapScan(row) {
   return { ...row, force: Boolean(row.force) };
 }
 
-function placeholders(count) {
-  return Array.from({ length: count }, () => '?').join(', ');
-}
-
 export class Store {
   constructor(db, { now = () => Date.now() } = {}) {
     this.db = db;
