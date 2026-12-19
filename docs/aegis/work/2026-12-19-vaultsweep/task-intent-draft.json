@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "requestedOutcome": "A verified Docker application that scans Immich v4 images through a local OpenAI-compatible vision endpoint, provides a private manual review queue, and moves only approved images to the Immich Locked Folder, with Unraid packaging and documentation.",
+  "goal": "Implement the approved VaultSweep design and deliver a testable, installable project.",
+  "successEvidence": [
+    "Node tests pass including fake-service end-to-end scan/review/lock flow; Docker/Unraid assets and docs are present; no image bytes are persisted; lock is only sent after explicit approval."
+  ],
+  "stopCondition": "Done when every plan task is verified and remaining environment gaps are disclosed; blocked on missing authority, unexplained test failures, or incompatible discovered contract.",
+  "nonGoals": [
+    "Videos, auto-lock, unlock/delete, albums, multi-user, bundled model runtime, live Unraid deployment."
+  ],
+  "scope": "Standalone Node.js 24 app, tests, Dockerfile, compose, Unraid template, GHCR workflow, docs in the empty workspace.",
+  "changeKinds": [
+    "new-application"
+  ],
+  "riskHints": [
+    "high: external asset mutation, credentials, untrusted model output, container deployment"
+  ]
+}

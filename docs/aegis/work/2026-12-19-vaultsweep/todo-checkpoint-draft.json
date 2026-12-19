@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "taskId": "2026-12-19-vaultsweep",
+  "currentTodo": "Task 2: Immich and OpenAI-compatible model adapters",
+  "completedTodos": [
+    "Task 1: project skeleton, configuration, and SQLite storage"
+  ],
+  "activeSlice": "task-2-adapters",
+  "evidenceRefs": [
+    "task-1: 9 tests passed"
+  ],
+  "blockedOn": null,
+  "nextStep": "Implement and test Immich v4 and model adapters.",
+  "updatedAt": "2026-12-19"
+}

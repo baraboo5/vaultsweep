@@ -1,0 +1,11 @@
+node_modules/
+.data/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+coverage/
+.DS_Store
+Thumbs.db
+

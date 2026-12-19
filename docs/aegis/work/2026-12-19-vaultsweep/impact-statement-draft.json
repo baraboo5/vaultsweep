@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "affectedLayers": [
+    "web, worker, persistence, Immich adapter, OpenAI adapter, container packaging"
+  ],
+  "owners": [
+    "VaultSweep app server and worker"
+  ],
+  "invariants": [
+    "No Immich asset changes before manual approval; lock is recorded successful only after 2xx; errors never become safe; no image bytes persisted."
+  ],
+  "compatBoundary": "Immich v4.x only; vision-capable OpenAI-compatible /chat/completions endpoint.",
+  "nonGoals": [
+    "Videos, auto-lock, unlock/delete, albums, multi-user, bundled model runtime, live Unraid deployment."
+  ]
+}

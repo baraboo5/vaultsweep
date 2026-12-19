@@ -6,3 +6,15 @@ Entries are workspace records, not authoritative runtime decisions.
 | Date | Kind | Path | Title |
 | --- | --- | --- | --- |
 | 2026-12-19 | plan | docs/aegis/plans/2026-12-19-vaultsweep-implementation.md | VaultSweep implementation plan |
+| 2026-12-19 | work | docs/aegis/work/2026-12-19-vaultsweep/10-intent.md | Build VaultSweep for Immich v4 and Unraid intent |
+| 2026-12-19 | work | docs/aegis/work/2026-12-19-vaultsweep/20-checkpoint.md | Build VaultSweep for Immich v4 and Unraid checkpoint |
+| 2026-12-19 | work | docs/aegis/work/2026-12-19-vaultsweep/90-evidence.md | Build VaultSweep for Immich v4 and Unraid evidence |
+| 2026-12-19 | work | docs/aegis/work/2026-12-19-vaultsweep/99-reflection.md | Build VaultSweep for Immich v4 and Unraid reflection |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/task-intent-draft.json | Build VaultSweep for Immich v4 and Unraid task intent draft |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/baseline-read-set-hint.json | Build VaultSweep for Immich v4 and Unraid baseline read-set hint |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/baseline-usage-draft.json | Build VaultSweep for Immich v4 and Unraid baseline usage draft |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/impact-statement-draft.json | Build VaultSweep for Immich v4 and Unraid impact statement draft |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/todo-checkpoint-draft.json | Build VaultSweep for Immich v4 and Unraid todo checkpoint draft |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/drift-check-draft.json | Build VaultSweep for Immich v4 and Unraid drift check draft |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/evidence-bundle-draft-task-1-skeleton-storage.json | 2026-12-19-vaultsweep evidence task-1-skeleton-storage |
+| 2026-12-19 | artifact | docs/aegis/work/2026-12-19-vaultsweep/resume-state-hint.json | 2026-12-19-vaultsweep resume state hint |

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "candidateDocs": [
+    "docs/aegis/plans/2026-12-19-vaultsweep-implementation.md",
+    "Immich v4.0.0 server source: search.controller.ts, search.dto.ts, asset.controller.ts, asset.service.ts, asset-media.controller.ts"
+  ],
+  "whyRelevant": "The plan and approved design define product behavior; Immich v4 source defines the API contract for search, media, and locked visibility.",
+  "missingAuthority": []
+}

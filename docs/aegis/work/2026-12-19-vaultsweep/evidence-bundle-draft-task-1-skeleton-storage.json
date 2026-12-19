@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-1",
+  "type": "test",
+  "source": "node --test --test-isolation=none test/config.test.js test/db.test.js",
+  "summary": "9/9 tests passed: config normalization/validation and SQLite schema/constraints/transaction.",
+  "verifier": "lead agent, fresh local execution",
+  "sliceId": "task-1-skeleton-storage",
+  "evidenceStatus": "evidence-finalized",
+  "updatedAt": "2026-12-19"
+}
