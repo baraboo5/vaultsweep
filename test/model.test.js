@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OpenAIClient, parseClassification } from '../src/model.js';
+import { OpenAIClient, combineFrameClassifications, parseClassification } from '../src/model.js';
+import { SYSTEM_PROMPT } from '../src/prompt.js';
 import { UpstreamError } from '../src/errors.js';
 import { readJsonBody, sendJson, startHttpServer } from './helpers.js';
 
@@ -53,6 +54,62 @@ test('parseClassification accepts fenced JSON and low-confidence safe becomes un
   assert.equal(confident.verdict, 'safe');
   const uncertain = parseClassification('{"verdict":"uncertain","confidence":0.7,"categories":[],"reason":"Too blurry."}');
   assert.equal(uncertain.verdict, 'uncertain');
+});
+
+test('a safe verdict that names a concern is escalated to uncertain', () => {
+  const result = parseClassification(
+    '{"verdict":"safe","confidence":0.91,"categories":["fetish_attire"],"reason":""}',
+  );
+  assert.equal(result.modelVerdict, 'safe');
+  assert.equal(result.verdict, 'uncertain');
+  assert.match(result.reason, /fetish_attire/);
+});
+
+test('screening prompt explicitly covers fetish wear, covered content, and sex toys', () => {
+  for (const term of ['latex', 'fetish', 'sex toys', 'bdsm', 'covered', 'no exposed skin']) {
+    assert.match(SYSTEM_PROMPT, new RegExp(term, 'i'));
+  }
+  assert.match(SYSTEM_PROMPT, /sampled video frame/);
+  assert.match(SYSTEM_PROMPT, /If you list any category other than "none", do not return "safe"/);
+});
+
+test('video frame results aggregate conservatively into one stored verdict', () => {
+  const frame = (verdict, confidence, categories = [], reason = 'Frame result.') => ({
+    verdict,
+    confidence,
+    categories,
+    reason,
+    model: 'test-vision-model',
+  });
+  const times = [0.6, 3, 5.4];
+  const flagged = combineFrameClassifications([
+    frame('safe', 0.99),
+    frame('uncertain', 0.72, ['sex_toy'], 'Possible sex toy.'),
+    frame('flagged', 0.92, ['fetish_attire'], 'Latex hood and harness.'),
+  ], times);
+  assert.equal(flagged.verdict, 'flagged');
+  assert.equal(flagged.confidence, 0.92);
+  assert.deepEqual(flagged.categories, ['sex_toy', 'fetish_attire']);
+  assert.equal(flagged.reason, 'Frame 3/3 at 0:05: Latex hood and harness.');
+
+  const uncertain = combineFrameClassifications([
+    frame('safe', 0.99),
+    frame('uncertain', 0.71, ['sex_toy'], 'Possible sex toy.'),
+    frame('safe', 0.98),
+  ], times);
+  assert.equal(uncertain.verdict, 'uncertain');
+  assert.equal(uncertain.confidence, 0.71);
+  assert.equal(uncertain.reason, 'Frame 2/3 at 0:03: Possible sex toy.');
+
+  const safe = combineFrameClassifications([
+    frame('safe', 0.99),
+    frame('safe', 0.82),
+    frame('safe', 0.95),
+  ], times);
+  assert.equal(safe.verdict, 'safe');
+  assert.equal(safe.confidence, 0.82);
+  assert.equal(safe.reason, 'All 3 sampled video frames appear safe.');
+  assert.throws(() => combineFrameClassifications([]), /At least one frame classification/);
 });
 
 test('parseClassification rejects malformed or out-of-range output', () => {

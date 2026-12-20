@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { openDatabase, getMeta, setMeta, SCHEMA_VERSION, withTransaction } from '../src/db.js';
 
 function tempDir() {
@@ -52,6 +53,39 @@ test('database constraints reject invalid analysis and review states', (t) => {
   );
   insert.run('a3', 'pending', 'pending', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM assets').get().count, 1);
+});
+
+test('a schema v1 database migrates to media_type without losing its existing assets', (t) => {
+  const dataDir = tempDir();
+  let db = null;
+  t.after(() => {
+    try {
+      db?.close();
+    } catch {
+      // It may already be closed.
+    }
+    rmSync(dataDir, { recursive: true, force: true, maxRetries: 5 });
+  });
+  const filename = join(dataDir, 'vaultsweep.db');
+  const old = new DatabaseSync(filename);
+  old.exec(`
+    CREATE TABLE assets (
+      immich_id TEXT PRIMARY KEY,
+      filename TEXT NOT NULL DEFAULT '',
+      created_at TEXT
+    );
+    INSERT INTO assets (immich_id, filename, created_at)
+      VALUES ('old-image', 'old.jpg', '2025-12-31T00:00:00.000Z');
+    PRAGMA user_version = 1;
+  `);
+  old.close();
+
+  db = openDatabase({ dataDir });
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, SCHEMA_VERSION);
+  const columns = db.prepare('PRAGMA table_info(assets)').all().map((column) => column.name);
+  assert.ok(columns.includes('media_type'));
+  const row = db.prepare("SELECT immich_id, filename, media_type FROM assets WHERE immich_id = 'old-image'").get();
+  assert.deepEqual({ ...row }, { immich_id: 'old-image', filename: 'old.jpg', media_type: 'IMAGE' });
 });
 
 test('withTransaction commits successful work and rolls back failures', (t) => {

@@ -111,6 +111,15 @@ export function loadConfig(environment = process.env) {
       retryBaseMs: int('RETRY_BASE_MS', { defaultValue: 2000, min: 0, max: 600000 }),
       maxAnalysisAttempts: int('MAX_ANALYSIS_ATTEMPTS', { defaultValue: 2, min: 1, max: 10 }),
     },
+    video: {
+      ffmpegPath: text('FFMPEG_PATH') || 'ffmpeg',
+      ffprobePath: text('FFPROBE_PATH') || 'ffprobe',
+      frameCount: int('VIDEO_FRAME_COUNT', { defaultValue: 6, min: 1, max: 12 }),
+      frameWidth: int('VIDEO_FRAME_WIDTH', { defaultValue: 1280, min: 320, max: 4096 }),
+      maxBytes: int('VIDEO_MAX_MB', { defaultValue: 512, min: 10, max: 4096 }) * 1024 * 1024,
+      downloadTimeoutMs: int('VIDEO_DOWNLOAD_TIMEOUT_MS', { defaultValue: 300000, min: 1000, max: 1800000 }),
+      frameTimeoutMs: int('VIDEO_FRAME_TIMEOUT_MS', { defaultValue: 30000, min: 1000, max: 300000 }),
+    },
     sessionTtlMs: int('SESSION_TTL_HOURS', { defaultValue: 168, min: 1, max: 24 * 365 }) * 60 * 60 * 1000,
   };
 
@@ -121,6 +130,7 @@ export function loadConfig(environment = process.env) {
 }
 
 export function publicConfig(config) {
+  const video = config.video ?? {};
   return {
     host: config.host,
     port: config.port,
@@ -135,6 +145,8 @@ export function publicConfig(config) {
     modelTimeoutMs: config.openai.timeoutMs,
     immichTimeoutMs: config.immich.timeoutMs,
     maxAnalysisAttempts: config.worker.maxAnalysisAttempts,
+    videoFrameCount: video.frameCount ?? 6,
+    videoMaxMb: Math.round((video.maxBytes ?? 512 * 1024 * 1024) / (1024 * 1024)),
     sessionTtlHours: Math.round(config.sessionTtlMs / (60 * 60 * 1000)),
   };
 }

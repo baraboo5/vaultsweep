@@ -174,7 +174,7 @@ export function loginPage({ error = '', password = '' } = {}) {
       <div class="login-card panel">
         <p class="eyebrow">Private review queue</p>
         <h1 id="login-title">Sign in to your review desk</h1>
-        <p class="lede">This screen can reveal flagged images and move them in Immich. Keep it on your own network.</p>
+        <p class="lede">This screen can reveal flagged media and move it in Immich. Keep it on your own network.</p>
         ${error ? `<div class="alert alert-error" role="alert">${h(error)}</div>` : ''}
         <form method="post" action="/login" class="stack-form">
           <label for="password">App password</label>
@@ -249,17 +249,17 @@ function scanPanel({ counts, currentScan, latestScan }) {
     const label = scanStateLabel(currentScan.state);
     let description = '';
     if (currentScan.phase === 'enumerate') {
-      description = 'Finding your images in Immich. Analysis starts once the list is complete.';
+      description = 'Finding your images and videos in Immich. Analysis starts once the list is complete.';
     } else if (currentScan.state === 'paused') {
       description = 'Paused with its place saved. Resume to continue where it stopped.';
     } else if (currentScan.state === 'failed') {
       description = 'The scan stopped before finishing. Retry continues from the saved point.';
     } else {
-      description = 'Analyzing Immich previews one at a time. You can review finished items while this runs.';
+      description = 'Analyzing Immich images and sampled video frames one at a time. You can review finished items while this runs.';
     }
     const progress = currentScan.phase === 'analyze'
       ? `<progress id="scan-progress" max="${Math.max(Number(currentScan.discovered), 1)}" value="${Math.min(Number(currentScan.analyzed), Math.max(Number(currentScan.discovered), 1))}">${currentScan.analyzed} of ${currentScan.discovered}</progress>`
-      : '<progress id="scan-progress">Discovering images</progress>';
+      : '<progress id="scan-progress">Discovering images and videos</progress>';
     return `<section class="panel scan-panel" aria-labelledby="scan-heading">
       <div class="scan-head">
         <div>
@@ -275,14 +275,14 @@ function scanPanel({ counts, currentScan, latestScan }) {
     </section>`;
   }
 
-  let summary = 'No scans yet. VaultSweep has not sent any images to your model.';
+  let summary = 'No scans yet. VaultSweep has not sent any media to your model.';
   if (latestScan?.state === 'completed') {
-    summary = `Last scan completed ${formatDateTime(latestScan.finished_at)}. ${latestScan.analyzed} images finished with ${latestScan.errors} error${latestScan.errors === 1 ? '' : 's'}.`;
+    summary = `Last scan completed ${formatDateTime(latestScan.finished_at)}. ${latestScan.analyzed} items finished with ${latestScan.errors} error${latestScan.errors === 1 ? '' : 's'}.`;
   } else if (latestScan?.state === 'cancelled') {
-    summary = `Last scan was cancelled ${formatDateTime(latestScan.finished_at)}. ${latestScan.analyzed} images were analyzed before it stopped.`;
+    summary = `Last scan was cancelled ${formatDateTime(latestScan.finished_at)}. ${latestScan.analyzed} items were analyzed before it stopped.`;
   }
   const waiting = counts.awaitingAnalysis > 0
-    ? `<div class="alert alert-info">${counts.awaitingAnalysis} image${counts.awaitingAnalysis === 1 ? ' is' : 's are'} waiting for analysis. Start a scan to continue.</div>`
+    ? `<div class="alert alert-info">${counts.awaitingAnalysis} item${counts.awaitingAnalysis === 1 ? ' is' : 's are'} waiting for analysis. Start a scan to continue.</div>`
     : '';
   return `<section class="panel scan-panel" aria-labelledby="scan-heading">
     <div class="scan-head">
@@ -310,14 +310,14 @@ export function dashboardPage({ counts, currentScan, latestScan, config }) {
     ? `<div class="alert alert-warning" role="status"><strong>${counts.needsAttention} item${counts.needsAttention === 1 ? '' : 's'} need attention.</strong> Open <a href="/activity?filter=needs_attention">Needs attention</a> to retry an analysis or a failed Locked move.</div>`
     : '';
   const moving = counts.lockQueued > 0
-    ? `<div class="alert alert-info" role="status"><strong>${counts.lockQueued} approved image${counts.lockQueued === 1 ? '' : 's'} are being moved to Locked.</strong> Watch <a href="/activity?filter=all">Activity</a> for the result.</div>`
+    ? `<div class="alert alert-info" role="status"><strong>${counts.lockQueued} approved item${counts.lockQueued === 1 ? ' is' : 's are'} being moved to Locked.</strong> Watch <a href="/activity?filter=all">Activity</a> for the result.</div>`
     : '';
   const content = `
     <section class="page-heading">
       <div>
         <p class="eyebrow">Overview</p>
         <h1>Your library, screened locally.</h1>
-        <p class="lede">VaultSweep sends Immich previews to your local vision model, gathers anything flagged for a private review, and moves only what you approve into Immich’s Locked Folder.</p>
+        <p class="lede">VaultSweep sends Immich previews and sampled video frames to your local vision model, gathers anything flagged for a private review, and moves only what you approve into Immich’s Locked Folder.</p>
       </div>
       <div class="heading-note">
         <span class="status-dot" aria-hidden="true"></span>
@@ -329,7 +329,7 @@ export function dashboardPage({ counts, currentScan, latestScan, config }) {
     ${scanPanel({ counts, currentScan, latestScan })}
     <section class="stat-grid" aria-label="Library review summary">
       ${statCard({ href: '/queue', label: 'Needs review', value: counts.pendingReview, hint: `${counts.flaggedPending} flagged · ${counts.uncertainPending} uncertain`, stat: 'pendingReview', primary: true })}
-      ${statCard({ href: '/activity?filter=all', label: 'Awaiting analysis', value: counts.awaitingAnalysis, hint: 'New or retried images', stat: 'awaitingAnalysis' })}
+      ${statCard({ href: '/activity?filter=all', label: 'Awaiting analysis', value: counts.awaitingAnalysis, hint: 'New or retried media', stat: 'awaitingAnalysis' })}
       ${statCard({ href: '/activity?filter=locked', label: 'Locked in Immich', value: counts.locked, hint: 'Protected by your Immich PIN', stat: 'locked' })}
       ${statCard({ href: '/activity?filter=kept', label: 'Kept in library', value: counts.kept, hint: 'Reviewed and left untouched', stat: 'kept' })}
     </section>
@@ -338,22 +338,22 @@ export function dashboardPage({ counts, currentScan, latestScan, config }) {
         <p class="eyebrow">The flow</p>
         <h2 id="how-heading">Scan. Review. Lock.</h2>
         <ol class="step-list">
-          <li><span class="step-number">1</span><div><h3>Scan your library</h3><p>Images in your timeline and archive are checked. Locked, hidden, trashed, partner-owned, and video items are skipped.</p></div></li>
-          <li><span class="step-number">2</span><div><h3>Review in private</h3><p>Flagged and uncertain images collect here. Thumbnails stay blurred until you reveal them, and nothing in Immich changes yet.</p></div></li>
-          <li><span class="step-number">3</span><div><h3>Approve the move</h3><p>“Move to Locked” calls Immich with <code>visibility: locked</code>. Immich removes the image from albums and shares and protects it with your PIN.</p></div></li>
+          <li><span class="step-number">1</span><div><h3>Scan your library</h3><p>Images and videos in your timeline and archive are checked. Locked, hidden, trashed, offline, partner-owned, and non-image/video assets are skipped.</p></div></li>
+          <li><span class="step-number">2</span><div><h3>Review in private</h3><p>Flagged and uncertain images and videos collect here. Thumbnails stay blurred until you reveal them, and nothing in Immich changes yet.</p></div></li>
+          <li><span class="step-number">3</span><div><h3>Approve the move</h3><p>“Move to Locked” calls Immich with <code>visibility: locked</code>. Immich removes the item from albums and shares and protects it with your PIN.</p></div></li>
         </ol>
       </section>
       <div class="stack">
         <section class="panel" aria-labelledby="privacy-heading">
           <p class="eyebrow">Privacy</p>
-          <h2 id="privacy-heading">Built to keep images local</h2>
-          <p>Only Immich previews are sent, and only to the model endpoint you configured. VaultSweep stores asset IDs, filenames, dates, and classification notes in SQLite—not image copies.</p>
+          <h2 id="privacy-heading">Built to keep media local</h2>
+          <p>Only Immich previews and sampled video frames are sent, and only to the model endpoint you configured. VaultSweep stores asset IDs, filenames, dates, and classification notes in SQLite—not media copies.</p>
           <p>Supporting details: <a href="/setup">connection setup</a>.</p>
         </section>
         <section class="panel mini-panel" aria-labelledby="safety-heading">
           <p class="eyebrow">Human in the loop</p>
           <h2 id="safety-heading">No automatic locking</h2>
-          <p>Safe results are left out of the queue. Flagged and uncertain results wait for you. Nothing is deleted, and the app cannot unlock an image.</p>
+          <p>Safe results are left out of the queue. Flagged and uncertain results wait for you. Nothing is deleted, and the app cannot unlock an item.</p>
         </section>
       </div>
     </div>`;
@@ -397,7 +397,8 @@ function queueTabs({ counts, filter }) {
 
 function renderQueueCard(asset) {
   const id = asset.immich_id;
-  const filename = asset.filename || 'Untitled image';
+  const isVideo = asset.media_type === 'VIDEO';
+  const filename = asset.filename || (isVideo ? 'Untitled video' : 'Untitled image');
   const pct = confidencePercent(asset.confidence);
   const categories = displayCategories(asset);
   const badgeHtml = verdictBadge(asset);
@@ -419,7 +420,7 @@ function renderQueueCard(asset) {
         <h2 class="card-title" title="${h(filename)}">${h(filename)}</h2>
         ${pct ? `<span class="confidence">${pct}</span>` : ''}
       </div>
-      <p class="card-date">${h(formatDay(asset.created_at))}</p>
+      <p class="card-date">${isVideo ? 'Video · ' : ''}${h(formatDay(asset.created_at))}</p>
       ${categories.length ? `<div class="chips">${categories.map((category) => `<span class="chip">${h(category)}</span>`).join('')}</div>` : ''}
       <p class="reason">${h(asset.reason || 'The model did not add a reason.')}</p>
       <div class="card-actions">
@@ -453,15 +454,15 @@ export function queuePage({ assets, counts, filter = 'all', page = 1, pages = 1,
     let message = 'Nothing is waiting for review in this view.';
     let link = '<a class="btn btn-secondary" href="/queue">View all review items</a>';
     if (counts.tracked === 0) {
-      message = 'No images have been scanned yet. Start with the overview and run your first scan.';
+      message = 'No media has been scanned yet. Start with the overview and run your first scan.';
       link = '<a class="btn btn-primary" href="/">Go to overview</a>';
     } else if (counts.awaitingAnalysis > 0) {
       message = 'Analysis is still running or queued. New results will collect here. Refresh this page after a few moments.';
       link = '<a class="btn btn-secondary" href="/">View scan progress</a>';
     } else if (safeFilter !== 'all' && counts.pendingReview > 0) {
-      message = 'No images match this filter right now.';
+      message = 'No items match this filter right now.';
     } else if (counts.pendingReview === 0) {
-      message = 'The queue is clear. New flagged or uncertain images will appear here after your next scan.';
+      message = 'The queue is clear. New flagged or uncertain items will appear here after your next scan.';
       link = '<a class="btn btn-secondary" href="/activity">View activity</a>';
     }
     empty = `<div class="empty-state">
@@ -472,14 +473,14 @@ export function queuePage({ assets, counts, filter = 'all', page = 1, pages = 1,
     </div>`;
   }
   const queuedNote = counts.lockQueued > 0
-    ? `<div class="alert alert-info" role="status"><strong>${counts.lockQueued} approved image${counts.lockQueued === 1 ? '' : 's'} queued for Immich Locked.</strong> They have left the review queue. <a href="/activity?filter=all">Track progress in Activity</a>.</div>`
+    ? `<div class="alert alert-info" role="status"><strong>${counts.lockQueued} approved item${counts.lockQueued === 1 ? '' : 's'} queued for Immich Locked.</strong> They have left the review queue. <a href="/activity?filter=all">Track progress in Activity</a>.</div>`
     : '';
   const content = `
     <section class="page-heading">
       <div>
         <p class="eyebrow">Private review</p>
         <h1>Review queue</h1>
-        <p class="lede">Only images you mark Move to Locked are changed in Immich. Keep leaves an image exactly where it is.</p>
+        <p class="lede">Only items you mark Move to Locked are changed in Immich. Keep leaves an item exactly where it is.</p>
       </div>
       ${assets.length ? `<div class="heading-actions">
         <button class="btn btn-secondary" type="button" id="reveal-toggle" aria-pressed="false">Reveal thumbnails</button>
@@ -499,7 +500,7 @@ export function queuePage({ assets, counts, filter = 'all', page = 1, pages = 1,
         <button class="btn btn-lock btn-small" type="button" id="bulk-lock" disabled>Move selected to Locked</button>
       </div>
     </div>` : ''}
-    ${assets.length ? `<section class="review-grid" id="review-grid" aria-label="Images waiting for review">${cards}</section>` : empty}
+    ${assets.length ? `<section class="review-grid" id="review-grid" aria-label="Media waiting for review">${cards}</section>` : empty}
     ${pagination({ page, pages, total, basePath: '/queue', filter: safeFilter })}
     ${lockDialog()}`;
   return layout({ title: 'Review queue', active: 'queue', counts, content, page: 'queue' });
@@ -507,7 +508,7 @@ export function queuePage({ assets, counts, filter = 'all', page = 1, pages = 1,
 
 function renderActivityRow(asset) {
   const id = asset.immich_id;
-  const filename = asset.filename || 'Untitled image';
+  const filename = asset.filename || (asset.media_type === 'VIDEO' ? 'Untitled video' : 'Untitled image');
   let badgeHtml = reviewBadge(asset);
   let detail = `Updated ${formatDateTime(asset.updated_at)}`;
   let error = '';
@@ -545,7 +546,7 @@ function renderActivityRow(asset) {
         <h2 class="activity-title">${h(filename)}</h2>
         ${badgeHtml}
       </div>
-      <p class="activity-meta">${h(detail)} · Image date ${h(formatDay(asset.created_at))}${pct ? ` · Model confidence ${pct}` : ''}</p>
+      <p class="activity-meta">${h(detail)} · Created ${h(formatDay(asset.created_at))}${pct ? ` · Model confidence ${pct}` : ''}</p>
       ${reason}
       ${chips}
       ${error ? `<div class="alert alert-error activity-error"><strong>${asset.analysis_status === 'error' && asset.review_status === 'pending' ? 'Analysis failed' : 'Move failed'}:</strong> ${h(error)}</div>` : ''}
@@ -580,13 +581,13 @@ export function activityPage({
   const safeFilter = ['all', 'needs_attention', 'locked', 'kept'].includes(filter) ? filter : 'all';
   const rows = assets.map(renderActivityRow).join('');
   let emptyTitle = 'No decisions yet.';
-  let emptyText = 'Images you lock or keep will be recorded here, along with any failures that need another try.';
+  let emptyText = 'Items you lock or keep will be recorded here, along with any failures that need another try.';
   if (safeFilter === 'locked' && assets.length === 0) {
     emptyTitle = 'Nothing is locked yet.';
-    emptyText = 'Approve an image in the review queue and its move to Immich Locked will appear here.';
+    emptyText = 'Approve an item in the review queue and its move to Immich Locked will appear here.';
   } else if (safeFilter === 'kept' && assets.length === 0) {
     emptyTitle = 'Nothing has been kept yet.';
-    emptyText = 'Use Keep in the review queue for images that should stay unchanged in Immich.';
+    emptyText = 'Use Keep in the review queue for items that should stay unchanged in Immich.';
   } else if (safeFilter === 'needs_attention' && assets.length === 0) {
     emptyTitle = 'Nothing needs attention.';
     emptyText = 'Failed analyses and failed Locked moves will collect here with a retry option.';
@@ -599,7 +600,7 @@ export function activityPage({
       <div>
         <p class="eyebrow">Decisions and recovery</p>
         <h1>Activity</h1>
-        <p class="lede">A record of what was locked, kept, or needs another attempt. Locked image previews are never shown here—Immich protects the files behind your PIN—but the review record stays for your audit.</p>
+        <p class="lede">A record of what was locked, kept, or needs another attempt. Locked media previews are never shown here—Immich protects the files behind your PIN—but the review record stays for your audit.</p>
       </div>
     </section>
     <div class="queue-toolbar">
@@ -637,7 +638,7 @@ export function setupPage({ config, counts = { pendingReview: 0 } }) {
           <button class="btn btn-primary" type="button" data-action="diagnostics">Test connections</button>
         </div>
         <div id="diagnostics-result" class="diagnostics-result" aria-live="polite"></div>
-        <div class="alert alert-info">The model check sends a tiny text-only prompt, not an image. It may take a few seconds depending on your local model.</div>
+        <div class="alert alert-info">The model check sends a tiny text-only prompt, not media. It may take a few seconds depending on your local model.</div>
       </section>
       <section class="panel" aria-labelledby="config-heading">
         <p class="eyebrow">Current configuration</p>
@@ -654,6 +655,8 @@ export function setupPage({ config, counts = { pendingReview: 0 } }) {
           ${configRow('Model timeout', `${Math.round(view.modelTimeoutMs / 1000)}s`)}
           ${configRow('Immich timeout', `${Math.round(view.immichTimeoutMs / 1000)}s`)}
           ${configRow('Prompt version', PROMPT_VERSION)}
+          ${configRow('Video sample frames', String(view.videoFrameCount))}
+          ${configRow('Video size limit', `${view.videoMaxMb} MB`)}
         </dl>
       </section>
     </div>
@@ -664,10 +667,10 @@ export function setupPage({ config, counts = { pendingReview: 0 } }) {
         <p>Create a key for the Immich user whose library you want to review. Give it only these permissions:</p>
         <ul class="permission-list">
           ${keyPermissions.map((permission) => `<li><code>${h(permission)}</code><span>${h({
-            'asset.read': 'Find images and read their metadata',
-            'asset.view': 'Fetch preview thumbnails for the model and review queue',
-            'asset.update': 'Move approved images to Locked',
-            'user.read': 'Read your user ID so partner-owned images are skipped',
+            'asset.read': 'Find images and videos and read their metadata',
+            'asset.view': 'Fetch preview thumbnails and video playback for analysis',
+            'asset.update': 'Move approved media to Locked',
+            'user.read': 'Read your user ID so partner-owned media is skipped',
           }[permission])}</span></li>`).join('')}
         </ul>
         <p class="fine-print">No delete, album, or sharing permissions are requested. VaultSweep never edits the Immich database or media files.</p>
@@ -676,12 +679,12 @@ export function setupPage({ config, counts = { pendingReview: 0 } }) {
         <p class="eyebrow">Data handling</p>
         <h2 id="data-heading">What leaves this container?</h2>
         <ul class="check-list">
-          <li><strong>To Immich:</strong> search and preview requests, plus your explicit <code>visibility: locked</code> updates.</li>
-          <li><strong>To your local model:</strong> an Immich preview image (base64 data URL) and the screening prompt.</li>
-          <li><strong>Stored in SQLite:</strong> Immich IDs, filenames, dates, verdicts, confidence, categories, short reasons, and action status.</li>
-          <li><strong>Never stored here:</strong> copies of images, Immich API keys, or model API keys.</li>
+          <li><strong>To Immich:</strong> search, thumbnail, and video-playback requests, plus your explicit <code>visibility: locked</code> updates.</li>
+          <li><strong>To your local model:</strong> one Immich preview image per photo, or up to ${h(String(view.videoFrameCount))} sampled video frames, plus the screening prompt.</li>
+          <li><strong>Stored in SQLite:</strong> Immich IDs, filenames, media type, dates, verdicts, confidence, categories, short reasons, and action status.</li>
+          <li><strong>Never stored here:</strong> permanent copies of images or videos, Immich API keys, or model API keys.</li>
         </ul>
-        <p class="fine-print">Review screens can reveal sensitive images. Keep this app on a LAN or VPN, or publish it behind HTTPS with a strong <code>APP_PASSWORD</code>. Back up <code>/config</code> if you want to keep its SQLite history.</p>
+        <p class="fine-print">Videos are temporarily downloaded to the container's private temp directory to extract frames, then deleted after analysis. Review screens can reveal sensitive media. Keep this app on a LAN or VPN, or publish it behind HTTPS with a strong <code>APP_PASSWORD</code>. Back up <code>/config</code> if you want to keep its SQLite history.</p>
       </section>
     </div>`;
   return layout({ title: 'Setup', active: 'setup', counts, content, page: 'setup' });

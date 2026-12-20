@@ -90,6 +90,36 @@ test('loadConfig validates model token and worker limits', () => {
   assert.equal(config.sessionTtlMs, 24 * 60 * 60 * 1000);
 });
 
+test('loadConfig applies video sampling defaults and accepts overrides', () => {
+  const defaults = loadConfig(validEnv());
+  assert.equal(defaults.video.frameCount, 6);
+  assert.equal(defaults.video.frameWidth, 1280);
+  assert.equal(defaults.video.maxBytes, 512 * 1024 * 1024);
+  assert.equal(defaults.video.downloadTimeoutMs, 300000);
+  assert.equal(defaults.video.frameTimeoutMs, 30000);
+  assert.equal(defaults.video.ffmpegPath, 'ffmpeg');
+  assert.equal(defaults.video.ffprobePath, 'ffprobe');
+  assert.equal(publicConfig(defaults).videoFrameCount, 6);
+
+  const custom = loadConfig(validEnv({
+    VIDEO_FRAME_COUNT: '9',
+    VIDEO_FRAME_WIDTH: '960',
+    VIDEO_MAX_MB: '128',
+    VIDEO_DOWNLOAD_TIMEOUT_MS: '120000',
+    VIDEO_FRAME_TIMEOUT_MS: '20000',
+    FFMPEG_PATH: '/opt/ffmpeg',
+    FFPROBE_PATH: '/opt/ffprobe',
+  }));
+  assert.equal(custom.video.frameCount, 9);
+  assert.equal(custom.video.frameWidth, 960);
+  assert.equal(custom.video.maxBytes, 128 * 1024 * 1024);
+  assert.equal(custom.video.downloadTimeoutMs, 120000);
+  assert.equal(custom.video.frameTimeoutMs, 20000);
+  assert.equal(custom.video.ffmpegPath, '/opt/ffmpeg');
+  assert.equal(custom.video.ffprobePath, '/opt/ffprobe');
+  assert.throws(() => loadConfig(validEnv({ VIDEO_FRAME_COUNT: '0' })), /VIDEO_FRAME_COUNT must be between 1 and 12/);
+});
+
 test('public and log views never expose secrets', () => {
   const config = loadConfig(validEnv({ OPENAI_API_KEY: 'openai-secret' }));
   for (const view of [publicConfig(config), redactConfigForLog(config)]) {

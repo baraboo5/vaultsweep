@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { ImmichClient, SCAN_FILTER } from '../src/immich.js';
 import { UpstreamError } from '../src/errors.js';
 import { readJsonBody, sendJson, startHttpServer } from './helpers.js';
@@ -90,7 +93,7 @@ test('diagnose maps a rejected API key into an actionable failure', async (t) =>
   assert.doesNotMatch(report.errors.join(' '), /immich-secret/);
 });
 
-test('searchImagesPage sends the v4 filter and clamps results to own eligible images', async (t) => {
+test('searchMediaPage sends the v4 filter and clamps results to own eligible images and videos', async (t) => {
   let requestBody;
   let method;
   const baseAsset = {
@@ -112,6 +115,7 @@ test('searchImagesPage sends the v4 filter and clamps results to own eligible im
           { ...baseAsset, id: 'partner', ownerId: 'other-user', originalFileName: 'partner.jpg' },
           { ...baseAsset, id: 'hidden', visibility: 'hidden', originalFileName: 'hidden.jpg' },
           { ...baseAsset, id: 'video', type: 'VIDEO', originalFileName: 'clip.mp4' },
+          { ...baseAsset, id: 'audio', type: 'AUDIO', originalFileName: 'voice.m4a' },
           { ...baseAsset, id: 'offline', isOffline: true, originalFileName: 'offline.jpg' },
           { ...baseAsset, id: 'trashed', isTrashed: true, originalFileName: 'trashed.jpg' },
           { ...baseAsset, id: 'own-3', originalFileName: 'three.jpg', fileCreatedAt: '2025-12-31T00:00:00Z' },
@@ -122,7 +126,7 @@ test('searchImagesPage sends the v4 filter and clamps results to own eligible im
   });
   t.after(server.close);
 
-  const page = await clientFor(server.url).searchImagesPage({
+  const page = await clientFor(server.url).searchMediaPage({
     ownerId: 'owner-1',
     cursor: 'cursor-1',
     limit: 50,
@@ -135,23 +139,25 @@ test('searchImagesPage sends the v4 filter and clamps results to own eligible im
   assert.equal(requestBody.withExif, false);
   assert.equal(Object.hasOwn(requestBody, 'withDeleted'), false);
   assert.deepEqual(requestBody.orderBy, { field: 'fileCreatedAt', direction: 'desc' });
-  assert.deepEqual(page.items.map((item) => item.id), ['own-1', 'own-2', 'own-3']);
+  assert.deepEqual(page.items.map((item) => item.id), ['own-1', 'own-2', 'video', 'own-3']);
+  assert.equal(page.items[2].mediaType, 'VIDEO');
   assert.deepEqual(page.items[0], {
     id: 'own-1',
     filename: 'one.jpg',
+    mediaType: 'IMAGE',
     createdAt: '2026-01-02T00:00:00Z',
     ownerId: 'owner-1',
     visibility: 'timeline',
   });
   assert.equal(page.nextCursor, 'cursor-2');
-  assert.equal(page.rawCount, 8);
+  assert.equal(page.rawCount, 9);
 });
 
-test('searchImagesPage rejects malformed search responses', async (t) => {
+test('searchMediaPage rejects malformed search responses', async (t) => {
   const server = await startHttpServer(async (req, res) => sendJson(res, 200, { assets: {} }));
   t.after(server.close);
   await assert.rejects(
-    () => clientFor(server.url).searchImagesPage({ ownerId: 'owner-1' }),
+    () => clientFor(server.url).searchMediaPage({ ownerId: 'owner-1' }),
     (error) => error instanceof UpstreamError && error.kind === 'protocol' && error.service === 'immich',
   );
 });
@@ -181,6 +187,40 @@ test('fetchPreview streams image bytes and rejects non-image content', async (t)
   await assert.rejects(
     () => client.fetchPreview('missing'),
     (error) => error instanceof UpstreamError && error.kind === 'not_found' && error.retryable === false,
+  );
+});
+
+test('downloadVideo streams the playback endpoint to a private file and enforces the size limit', async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'vaultsweep-download-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 5 }));
+  const seen = [];
+  const server = await startHttpServer(async (req, res) => {
+    seen.push({ path: req.url, key: req.headers['x-api-key'], accept: req.headers.accept });
+    if (req.url === '/api/assets/video-1/video/playback') {
+      res.writeHead(200, { 'content-type': 'video/mp4' });
+      return res.end(Buffer.from('fake-video-bytes'));
+    }
+    if (req.url === '/api/assets/video-2/video/playback') {
+      res.writeHead(200, { 'content-type': 'video/mp4' });
+      res.write(Buffer.alloc(60, 1));
+      return res.end(Buffer.alloc(60, 2));
+    }
+    return sendJson(res, 404, { message: 'not found' });
+  });
+  t.after(server.close);
+  const client = clientFor(server.url);
+  const smallPath = join(directory, 'small.mp4');
+  const result = await client.downloadVideo('video-1', smallPath);
+  assert.equal(result.bytes, 16);
+  assert.equal(readFileSync(smallPath, 'utf8'), 'fake-video-bytes');
+  assert.equal(seen[0].path, '/api/assets/video-1/video/playback');
+  assert.equal(seen[0].key, 'immich-secret');
+  assert.match(seen[0].accept, /video\//);
+
+  const largePath = join(directory, 'large.mp4');
+  await assert.rejects(
+    () => client.downloadVideo('video-2', largePath, { maxBytes: 100 }),
+    (error) => error instanceof UpstreamError && error.kind === 'too_large' && error.retryable === false,
   );
 });
 

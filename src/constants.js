@@ -1,8 +1,8 @@
 export const APP_NAME = 'VaultSweep';
-export const APP_VERSION = '0.1.2';
+export const APP_VERSION = '0.2.0';
 export const DB_FILENAME = 'vaultsweep.db';
 
-export const PROMPT_VERSION = 'nsfw-screen-v1';
+export const PROMPT_VERSION = 'nsfw-screen-v2';
 
 export const ANALYSIS_STATUSES = [
   'pending',

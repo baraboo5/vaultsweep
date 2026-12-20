@@ -3,12 +3,14 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { DB_FILENAME } from './constants.js';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
-const SCHEMA_V1 = `
+const SCHEMA_V2 = `
 CREATE TABLE IF NOT EXISTS assets (
   immich_id TEXT PRIMARY KEY,
   filename TEXT NOT NULL DEFAULT '',
+  media_type TEXT NOT NULL DEFAULT 'IMAGE'
+    CHECK (media_type IN ('IMAGE', 'VIDEO')),
   created_at TEXT,
   analysis_status TEXT NOT NULL DEFAULT 'pending'
     CHECK (analysis_status IN ('pending', 'analyzing', 'safe', 'flagged', 'uncertain', 'error')),
@@ -114,8 +116,26 @@ export function migrate(db) {
   if (current === 0) {
     db.exec('BEGIN IMMEDIATE');
     try {
-      db.exec(SCHEMA_V1);
+      db.exec(SCHEMA_V2);
       db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+      db.exec('COMMIT');
+    } catch (error) {
+      try {
+        db.exec('ROLLBACK');
+      } catch {
+        // Preserve the original migration error.
+      }
+      throw error;
+    }
+    return;
+  }
+  if (current === 1) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.exec(
+        "ALTER TABLE assets ADD COLUMN media_type TEXT NOT NULL DEFAULT 'IMAGE' CHECK (media_type IN ('IMAGE', 'VIDEO'))",
+      );
+      db.exec('PRAGMA user_version = 2');
       db.exec('COMMIT');
     } catch (error) {
       try {

@@ -144,15 +144,15 @@ export class Store {
       }
       const nowTs = this.#timestamp();
       const getExisting = this.db.prepare(
-        'SELECT immich_id, filename, created_at, analysis_status, review_status, model, prompt_version FROM assets WHERE immich_id = ?',
+        'SELECT immich_id, filename, media_type, created_at, analysis_status, review_status, model, prompt_version FROM assets WHERE immich_id = ?',
       );
       const insert = this.db.prepare(
         `INSERT INTO assets
-          (immich_id, filename, created_at, analysis_status, review_status, first_seen_at, updated_at)
-         VALUES (?, ?, ?, 'pending', 'pending', ?, ?)`,
+          (immich_id, filename, media_type, created_at, analysis_status, review_status, first_seen_at, updated_at)
+         VALUES (?, ?, ?, ?, 'pending', 'pending', ?, ?)`,
       );
       const updateMetadata = this.db.prepare(
-        'UPDATE assets SET filename = ?, created_at = ?, updated_at = ? WHERE immich_id = ?',
+        'UPDATE assets SET filename = ?, media_type = ?, created_at = ?, updated_at = ? WHERE immich_id = ?',
       );
       const resetAnalysis = this.db.prepare(
         `UPDATE assets
@@ -173,12 +173,14 @@ export class Store {
 
       for (const item of items) {
         const existing = getExisting.get(item.id);
+        const mediaType = item.mediaType === 'VIDEO' ? 'VIDEO' : 'IMAGE';
         if (!existing) {
-          insert.run(item.id, item.filename ?? '', item.createdAt ?? null, nowTs, nowTs);
+          insert.run(item.id, item.filename ?? '', mediaType, item.createdAt ?? null, nowTs, nowTs);
           continue;
         }
         updateMetadata.run(
           item.filename || existing.filename || '',
+          mediaType,
           item.createdAt ?? existing.created_at ?? null,
           nowTs,
           item.id,

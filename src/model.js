@@ -98,7 +98,7 @@ export function parseClassification(content, { model = '' } = {}) {
   }
   const confidence = Math.round(rawConfidence * 1000) / 1000;
   const categories = normalizeCategories(parsed.categories);
-  const reason = truncate(
+  let reason = truncate(
     typeof parsed.reason === 'string' ? parsed.reason.replace(/\s+/g, ' ').trim() : '',
     300,
   );
@@ -110,8 +110,18 @@ export function parseClassification(content, { model = '' } = {}) {
     analysisStatus = 'uncertain';
   } else if (confidence < SAFE_CONFIDENCE_FLOOR) {
     analysisStatus = 'uncertain';
+  } else if (categories.length > 0) {
+    // A confident "safe" verdict that still names a concern is contradictory.
+    // The queue is human-reviewed, so treat it as uncertain rather than losing it.
+    analysisStatus = 'uncertain';
   } else {
     analysisStatus = 'safe';
+  }
+
+  if (!reason && analysisStatus === 'uncertain' && modelVerdict === 'safe') {
+    reason = categories.length > 0
+      ? `Model named ${categories.join(', ')} but returned safe; queued for review.`
+      : 'Low-confidence safe result; queued for review.';
   }
 
   return {
@@ -119,11 +129,82 @@ export function parseClassification(content, { model = '' } = {}) {
     modelVerdict,
     confidence,
     categories,
-    reason: reason || (analysisStatus === 'uncertain' && modelVerdict === 'safe'
-      ? 'Low-confidence safe result; queued for review.'
-      : ''),
+    reason,
     model,
     promptVersion: PROMPT_VERSION,
+  };
+}
+
+function formatOffset(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  return `${minutes}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Fold several frame classifications into the one video-level result stored in
+ * SQLite. Any flagged frame wins; otherwise any uncertain frame wins. Only a
+ * video whose every sampled frame is confidently safe is marked safe.
+ */
+export function combineFrameClassifications(results, frameTimes = []) {
+  if (!Array.isArray(results) || results.length === 0) {
+    throw new UpstreamError('model', 'usage', 'At least one frame classification is required.');
+  }
+  for (const result of results) {
+    if (!result || !['safe', 'flagged', 'uncertain'].includes(result.verdict)) {
+      throw new UpstreamError('model', 'usage', 'Unexpected frame classification verdict.');
+    }
+  }
+  const flagged = results
+    .map((result, index) => ({ result, index }))
+    .filter((entry) => entry.result.verdict === 'flagged');
+  const uncertain = results
+    .map((result, index) => ({ result, index }))
+    .filter((entry) => entry.result.verdict === 'uncertain');
+  const chosen = flagged[0] ?? uncertain[0] ?? null;
+  let verdict = 'safe';
+  let confidence;
+  if (flagged.length > 0) {
+    verdict = 'flagged';
+    confidence = Math.max(...flagged.map((entry) => Number(entry.result.confidence)));
+  } else if (uncertain.length > 0) {
+    verdict = 'uncertain';
+    confidence = Math.max(...uncertain.map((entry) => Number(entry.result.confidence)));
+  } else {
+    confidence = Math.min(...results.map((result) => Number(result.confidence)));
+  }
+  if (!Number.isFinite(confidence)) {
+    confidence = 0;
+  }
+  const categories = [];
+  for (const result of results) {
+    for (const category of result.categories ?? []) {
+      if (category && category !== 'none' && !categories.includes(category)) {
+        categories.push(category);
+        if (categories.length >= MAX_CATEGORIES) {
+          break;
+        }
+      }
+    }
+    if (categories.length >= MAX_CATEGORIES) {
+      break;
+    }
+  }
+  let reason;
+  if (chosen) {
+    const seconds = Number(frameTimes?.[chosen.index]);
+    const timestamp = Number.isFinite(seconds) ? ` at ${formatOffset(seconds)}` : '';
+    reason = `Frame ${chosen.index + 1}/${results.length}${timestamp}: ${chosen.result.reason || 'Review requested.'}`;
+  } else {
+    reason = `All ${results.length} sampled video frames appear safe.`;
+  }
+  return {
+    verdict,
+    confidence: Math.round(confidence * 1000) / 1000,
+    categories,
+    reason: truncate(reason, 300),
+    model: results[0].model ?? '',
+    promptVersion: results[0].promptVersion ?? PROMPT_VERSION,
   };
 }
 

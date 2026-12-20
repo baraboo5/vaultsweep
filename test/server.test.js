@@ -135,7 +135,7 @@ test('health is public, app pages require login, and security headers are set', 
 
   const health = await fetch(`${baseUrl}/healthz`);
   assert.equal(health.status, 200);
-  assert.deepEqual(await health.json(), { ok: true, version: '0.1.2' });
+  assert.deepEqual(await health.json(), { ok: true, version: '0.2.0' });
   assert.match(health.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(health.headers.get('x-frame-options'), 'DENY');
   assert.equal(health.headers.get('x-content-type-options'), 'nosniff');

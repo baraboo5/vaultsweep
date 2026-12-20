@@ -185,7 +185,7 @@ export function createApp({
         throw new HttpError(404, 'Asset not found.', 'not_found');
       }
       if (asset.review_status === 'locked') {
-        throw new HttpError(404, 'Locked images are not previewed here.', 'not_found');
+        throw new HttpError(404, 'Locked media is not previewed here.', 'not_found');
       }
       let preview;
       try {
@@ -245,7 +245,7 @@ export function createApp({
 
     if (pathname === '/api/review/keep') {
       if (method !== 'POST') {
-        throw new HttpError(405, 'Use POST to keep images.', 'method_not_allowed');
+        throw new HttpError(405, 'Use POST to keep media.', 'method_not_allowed');
       }
       const body = await readJsonBody(req);
       let ids;
@@ -273,12 +273,12 @@ export function createApp({
 
     if (pathname === '/api/review/return') {
       if (method !== 'POST') {
-        throw new HttpError(405, 'Use POST to return a kept image to review.', 'method_not_allowed');
+        throw new HttpError(405, 'Use POST to return a kept item to review.', 'method_not_allowed');
       }
       const body = await readJsonBody(req);
       const id = assetIdFromBody(body);
       if (!store.returnKeptToQueue(id)) {
-        throw new HttpError(409, 'Only kept flagged or uncertain images can be returned to review.', 'invalid_review_state');
+        throw new HttpError(409, 'Only kept flagged or uncertain media can be returned to review.', 'invalid_review_state');
       }
       return sendJson(res, 200, { ok: true });
     }

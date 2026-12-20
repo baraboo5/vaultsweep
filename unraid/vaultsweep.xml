@@ -9,7 +9,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/baraboo5/vaultsweep/issues</Support>
   <Project>https://github.com/baraboo5/vaultsweep</Project>
-  <Overview>Private NSFW review queue for Immich v4. VaultSweep sends Immich previews to your local OpenAI-compatible vision model, collects flagged and uncertain images in a password-protected review screen, and moves only the images you approve into Immich's Locked Folder. It never deletes or unlocks assets. The image is published at ghcr.io/baraboo5/vaultsweep:latest. Review the README before first launch.</Overview>
+  <Overview>Private NSFW review queue for Immich v4. VaultSweep sends Immich previews and sampled video frames to your local OpenAI-compatible vision model, collects flagged and uncertain images and videos in a password-protected review screen, and moves only the items you approve into Immich's Locked Folder. It never deletes or unlocks assets. The image is published at ghcr.io/baraboo5/vaultsweep:latest. Review the README before first launch.</Overview>
   <Category>Tools: Productivity</Category>
   <Icon>https://raw.githubusercontent.com/baraboo5/vaultsweep/main/src/static/favicon.svg</Icon>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
@@ -22,7 +22,7 @@
   <DonateLink/>
   <Requires>An Immich v4 server and a local OpenAI-compatible vision model endpoint reachable from the container.</Requires>
   <Config Name="WebUI Port" Target="8080" Default="8080" Mode="tcp" Description="Host port for the VaultSweep review screen." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
-  <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/vaultsweep" Mode="rw" Description="Persistent SQLite review history and sessions. Does not contain image files." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/vaultsweep</Config>
+  <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/vaultsweep" Mode="rw" Description="Persistent SQLite review history and sessions. Does not contain media files." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/vaultsweep</Config>
   <Config Name="App password" Target="APP_PASSWORD" Default="" Mode="" Description="Required password for the review screen, at least 8 characters. Use a long unique value." Type="Variable" Display="always" Required="true" Mask="true"></Config>
   <Config Name="Immich URL" Target="IMMICH_URL" Default="" Mode="" Description="Immich v4 root URL reachable from the container, for example http://192.168.1.10:2283 (no /api)." Type="Variable" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Immich API key" Target="IMMICH_API_KEY" Default="" Mode="" Description="API key for the Immich user to review. Grant only asset.read, asset.view, asset.update, and user.read." Type="Variable" Display="always" Required="true" Mask="true"></Config>
@@ -34,4 +34,6 @@
   <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Timezone used for container logs and timestamps. Example: America/Chicago." Type="Variable" Display="always" Required="false" Mask="false">UTC</Config>
   <Config Name="Secure cookie" Target="COOKIE_SECURE" Default="false" Mode="" Description="Set true only when VaultSweep is served over HTTPS. Leave false for LAN HTTP." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
   <Config Name="Trust proxy" Target="TRUST_PROXY" Default="false" Mode="" Description="Set true only behind a trusted reverse proxy that sets X-Forwarded-For/Host/Proto." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Video sample frames" Target="VIDEO_FRAME_COUNT" Default="6" Mode="" Description="Frames sampled across each video (1-12). More frames improve recall but take longer." Type="Variable" Display="advanced" Required="false" Mask="false">6</Config>
+  <Config Name="Video download limit (MB)" Target="VIDEO_MAX_MB" Default="512" Mode="" Description="Videos larger than this are skipped with an error instead of downloaded for frame sampling." Type="Variable" Display="advanced" Required="false" Mask="false">512</Config>
 </Container>

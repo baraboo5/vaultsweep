@@ -1,6 +1,11 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PROMPT_VERSION } from './constants.js';
 import { UpstreamError, isRetryableError } from './errors.js';
+import { combineFrameClassifications } from './model.js';
 import { asErrorMessage, redact, sleep, truncate } from './util.js';
+import { VideoProcessor } from './video.js';
 
 const SILENT_LOGGER = {
   info() {},
@@ -16,6 +21,7 @@ export class Worker {
     config,
     logger = console,
     now = () => Date.now(),
+    videoProcessor = new VideoProcessor(),
   }) {
     this.store = store;
     this.immich = immich;
@@ -23,6 +29,7 @@ export class Worker {
     this.config = config;
     this.logger = logger ?? SILENT_LOGGER;
     this.now = now;
+    this.videoProcessor = videoProcessor;
     this.running = false;
     this.abortController = null;
     this.loopPromise = null;
@@ -60,7 +67,7 @@ export class Worker {
 
   async #enumerate(scan, ownerId) {
     try {
-      const page = await this.immich.searchImagesPage({
+      const page = await this.immich.searchMediaPage({
         cursor: scan.cursor,
         ownerId,
         limit: 1000,
@@ -87,10 +94,59 @@ export class Worker {
     return true;
   }
 
+  #videoSettings() {
+    const video = this.config.video ?? {};
+    return {
+      frameCount: video.frameCount ?? 6,
+      frameWidth: video.frameWidth ?? 1280,
+      maxBytes: video.maxBytes ?? 512 * 1024 * 1024,
+      downloadTimeoutMs: video.downloadTimeoutMs ?? 300000,
+      frameTimeoutMs: video.frameTimeoutMs ?? 30000,
+    };
+  }
+
+  async #analyzeVideo(asset) {
+    const settings = this.#videoSettings();
+    const workDir = await mkdtemp(join(tmpdir(), 'vaultsweep-video-'));
+    try {
+      const filePath = join(workDir, 'source-video');
+      await this.immich.downloadVideo(asset.immich_id, filePath, {
+        maxBytes: settings.maxBytes,
+        timeoutMs: settings.downloadTimeoutMs,
+      });
+      const extraction = await this.videoProcessor.extractFrames(filePath, {
+        count: settings.frameCount,
+        width: settings.frameWidth,
+        timeoutMs: settings.frameTimeoutMs,
+      });
+      if (!Array.isArray(extraction?.frames) || extraction.frames.length === 0) {
+        throw new UpstreamError('video', 'protocol', 'No video frames could be extracted for analysis.');
+      }
+      const results = [];
+      for (const frame of extraction.frames) {
+        results.push(await this.model.classifyImage({
+          buffer: frame.buffer,
+          contentType: frame.contentType || 'image/jpeg',
+        }));
+      }
+      return combineFrameClassifications(
+        results,
+        extraction.frames.map((frame) => frame.atSeconds),
+      );
+    } finally {
+      await rm(workDir, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
   async #analyze(asset, runId) {
     try {
-      const preview = await this.immich.fetchPreview(asset.immich_id);
-      const result = await this.model.classifyImage(preview);
+      let result;
+      if (asset.media_type === 'VIDEO') {
+        result = await this.#analyzeVideo(asset);
+      } else {
+        const preview = await this.immich.fetchPreview(asset.immich_id);
+        result = await this.model.classifyImage(preview);
+      }
       this.store.completeAnalysis(asset.immich_id, result, { runId });
     } catch (error) {
       const message = this.#errorMessage(error);

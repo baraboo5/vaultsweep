@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDatabase } from '../src/db.js';
@@ -29,7 +29,7 @@ function setup(t, { configOverrides = {} } = {}) {
   };
   state.store = new Store(state.db, { now: () => state.clock.now });
   state.config = baseConfig(configOverrides);
-  state.workerFor = (immich, model) =>
+  state.workerFor = (immich, model, extra = {}) =>
     new Worker({
       store: state.store,
       immich,
@@ -37,6 +37,7 @@ function setup(t, { configOverrides = {} } = {}) {
       config: state.config,
       logger: SILENT,
       now: () => state.clock.now,
+      ...extra,
     });
   t.after(() => {
     try {
@@ -53,6 +54,7 @@ function item(id, extra = {}) {
   return {
     id,
     filename: `${id}.jpg`,
+    mediaType: 'IMAGE',
     createdAt: '2026-01-01T00:00:00.000Z',
     ownerId: 'owner-1',
     visibility: 'timeline',
@@ -71,8 +73,13 @@ function verdict(verdict, confidence, reason = 'Test classification.') {
   };
 }
 
-function fakeImmich({ pages = () => ({ items: [], nextCursor: null }), previews = {}, lockImpl } = {}) {
-  const calls = { searches: [], previews: [], locks: [], users: 0 };
+function fakeImmich({
+  pages = () => ({ items: [], nextCursor: null }),
+  previews = {},
+  lockImpl,
+  videoFiles = {},
+} = {}) {
+  const calls = { searches: [], previews: [], locks: [], users: 0, videos: [] };
   return {
     calls,
     api: {
@@ -80,7 +87,7 @@ function fakeImmich({ pages = () => ({ items: [], nextCursor: null }), previews 
         calls.users += 1;
         return { id: 'owner-1' };
       },
-      async searchImagesPage(options) {
+      async searchMediaPage(options) {
         calls.searches.push(options.cursor);
         const page = typeof pages === 'function' ? await pages(options, calls.searches.length) : pages;
         return { items: [], nextCursor: null, rawCount: 0, ...(page ?? {}) };
@@ -91,6 +98,12 @@ function fakeImmich({ pages = () => ({ items: [], nextCursor: null }), previews 
           throw previews[id];
         }
         return { buffer: Buffer.from(previews[id] ?? id), contentType: 'image/jpeg' };
+      },
+      async downloadVideo(id, destination) {
+        calls.videos.push(id);
+        const value = videoFiles[id] ?? id;
+        writeFileSync(destination, Buffer.from(value));
+        return { bytes: Buffer.byteLength(value) };
       },
       async lockAssets(ids) {
         calls.locks.push([...ids]);
@@ -176,6 +189,71 @@ test('a scan enumerates every page, analyzes images, queues flags, and never loc
   assert.equal(queue[1].verdict, 'uncertain');
   assert.equal(state.store.getCounts().safe, 1);
   assert.equal(state.store.getCounts().pendingReview, 2);
+});
+
+test('videos are downloaded, sampled into frames, classified, and reduced to one review result', async (t) => {
+  const state = setup(t, { configOverrides: { video: { frameCount: 3, frameWidth: 960 } } });
+  const immich = fakeImmich({
+    pages: {
+      items: [
+        item('vid-1', { filename: 'clip-one.mp4', mediaType: 'VIDEO' }),
+        item('vid-2', { filename: 'clip-two.mp4', mediaType: 'VIDEO' }),
+        item('img-1'),
+      ],
+      nextCursor: null,
+    },
+  });
+  const model = fakeModel({
+    'vid-1:frame0': verdict('safe', 0.99),
+    'vid-1:frame1': { ...verdict('flagged', 0.94, 'Latex hood and harness visible.'), categories: ['fetish_attire', 'bdsm_gear'] },
+    'vid-1:frame2': verdict('safe', 0.97),
+    'vid-2:frame0': verdict('safe', 0.98),
+    'vid-2:frame1': { ...verdict('uncertain', 0.72, 'Possible sex toy in the frame.'), categories: ['sex_toy'] },
+    'vid-2:frame2': verdict('safe', 0.99),
+    'img-1': verdict('safe', 0.99),
+  });
+  const frameCalls = [];
+  const videoProcessor = {
+    async extractFrames(filePath, options) {
+      const id = readFileSync(filePath, 'utf8');
+      frameCalls.push({ id, options });
+      return {
+        durationSeconds: 12,
+        frames: [0, 3, 6].map((atSeconds, index) => ({
+          buffer: Buffer.from(`${id}:frame${index}`),
+          contentType: 'image/jpeg',
+          atSeconds,
+        })),
+      };
+    },
+  };
+  state.store.reconcileOnStartup();
+  const scan = state.store.createScan();
+  const worker = state.workerFor(immich.api, model.api, { videoProcessor });
+  await drain(worker);
+
+  assert.equal(state.store.getScan(scan.id).state, 'completed');
+  assert.deepEqual(immich.calls.videos, ['vid-1', 'vid-2']);
+  assert.deepEqual(immich.calls.previews, ['img-1']);
+  assert.deepEqual(frameCalls.map((call) => call.id), ['vid-1', 'vid-2']);
+  assert.equal(frameCalls[0].options.count, 3);
+  assert.equal(frameCalls[0].options.width, 960);
+  assert.equal(state.store.getAsset('vid-1').media_type, 'VIDEO');
+  assert.equal(state.store.getAsset('img-1').media_type, 'IMAGE');
+
+  const flagged = state.store.getAsset('vid-1');
+  assert.equal(flagged.analysis_status, 'flagged');
+  assert.equal(flagged.verdict, 'flagged');
+  assert.equal(flagged.confidence, 0.94);
+  assert.deepEqual(flagged.categories, ['fetish_attire', 'bdsm_gear']);
+  assert.equal(flagged.reason, 'Frame 2/3 at 0:03: Latex hood and harness visible.');
+
+  const uncertain = state.store.getAsset('vid-2');
+  assert.equal(uncertain.analysis_status, 'uncertain');
+  assert.equal(uncertain.reason, 'Frame 2/3 at 0:03: Possible sex toy in the frame.');
+  assert.deepEqual(uncertain.categories, ['sex_toy']);
+  assert.equal(state.store.getAsset('img-1').analysis_status, 'safe');
+  assert.deepEqual(state.store.listReviewQueue().map((asset) => asset.immich_id), ['vid-1', 'vid-2']);
 });
 
 test('review decisions gate the lock queue and lock writes are not duplicated', async (t) => {

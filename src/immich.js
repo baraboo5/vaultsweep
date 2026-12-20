@@ -1,3 +1,6 @@
+import { createWriteStream } from 'node:fs';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import {
   IMMICH_REQUIRED_PERMISSIONS,
   MAX_PREVIEW_BYTES,
@@ -6,7 +9,7 @@ import { UpstreamError } from './errors.js';
 import { isRetryableStatus, redact, truncate } from './util.js';
 
 export const SCAN_FILTER = {
-  type: { eq: 'IMAGE' },
+  type: { in: ['IMAGE', 'VIDEO'] },
   visibility: { notIn: ['locked', 'hidden'] },
   isOffline: { eq: false },
 };
@@ -32,7 +35,7 @@ function normalizedAsset(item, ownerId) {
   if (!item || typeof item !== 'object' || typeof item.id !== 'string') {
     return null;
   }
-  if (item.type !== undefined && item.type !== 'IMAGE') {
+  if (item.type !== undefined && !['IMAGE', 'VIDEO'].includes(item.type)) {
     return null;
   }
   if (item.ownerId !== undefined && ownerId && item.ownerId !== ownerId) {
@@ -48,6 +51,7 @@ function normalizedAsset(item, ownerId) {
   return {
     id: item.id,
     filename: typeof item.originalFileName === 'string' ? item.originalFileName : '',
+    mediaType: item.type === 'VIDEO' ? 'VIDEO' : 'IMAGE',
     createdAt: typeof createdAt === 'string' ? createdAt : null,
     ownerId: typeof item.ownerId === 'string' ? item.ownerId : null,
     visibility: typeof item.visibility === 'string' ? item.visibility : null,
@@ -245,11 +249,11 @@ export class ImmichClient {
   }
 
   /**
-   * Search one cursor page of images owned by `ownerId`.
+   * Search one cursor page of images and videos owned by `ownerId`.
    * The v4 filter excludes locked/hidden media and offline files. The response
    * is also clamped client-side so future server changes cannot broaden it.
    */
-  async searchImagesPage({ cursor = null, ownerId, limit = 1000 } = {}) {
+  async searchMediaPage({ cursor = null, ownerId, limit = 1000 } = {}) {
     if (!ownerId) {
       throw new UpstreamError('immich', 'usage', 'An owner ID is required before searching Immich.');
     }
@@ -319,6 +323,79 @@ export class ImmichClient {
       throw new UpstreamError('immich', 'too_large', `Preview for asset ${assetId} is too large to analyze.`);
     }
     return { buffer, contentType };
+  }
+
+  async downloadVideo(assetId, destinationPath, {
+    maxBytes = 512 * 1024 * 1024,
+    timeoutMs = this.timeoutMs,
+  } = {}) {
+    if (typeof assetId !== 'string' || !assetId) {
+      throw new UpstreamError('immich', 'usage', 'A valid asset ID is required.');
+    }
+    if (typeof destinationPath !== 'string' || !destinationPath) {
+      throw new UpstreamError('immich', 'usage', 'A destination path is required for video analysis.');
+    }
+    const response = await this.#fetch(
+      `/assets/${encodeURIComponent(assetId)}/video/playback`,
+      {
+        headers: { accept: 'video/*, application/octet-stream' },
+        timeoutMs,
+      },
+    );
+    if (!response.ok) {
+      throw await this.#httpError(response, `video for asset ${assetId}`);
+    }
+    if (!response.body) {
+      throw new UpstreamError('immich', 'protocol', `Immich returned an empty video stream for asset ${assetId}.`);
+    }
+    const limitLabel = `${Math.max(1, Math.round(maxBytes / (1024 * 1024)))} MB`;
+    const declaredLength = Number(response.headers.get('content-length') ?? 0);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      throw new UpstreamError(
+        'immich',
+        'too_large',
+        `Video for asset ${assetId} is larger than the ${limitLabel} analysis limit.`,
+      );
+    }
+    let received = 0;
+    const limiter = new Transform({
+      transform(chunk, _encoding, callback) {
+        received += chunk.length;
+        if (received > maxBytes) {
+          callback(new UpstreamError(
+            'immich',
+            'too_large',
+            `Video for asset ${assetId} is larger than the ${limitLabel} analysis limit.`,
+          ));
+          return;
+        }
+        callback(null, chunk);
+      },
+    });
+    try {
+      await pipeline(
+        Readable.fromWeb(response.body),
+        limiter,
+        createWriteStream(destinationPath, { flags: 'wx', mode: 0o600 }),
+      );
+    } catch (error) {
+      if (error instanceof UpstreamError) {
+        throw error;
+      }
+      const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+      throw new UpstreamError(
+        'immich',
+        timedOut ? 'timeout' : 'network',
+        timedOut
+          ? `Video download for asset ${assetId} timed out after ${Math.round(timeoutMs / 1000)}s.`
+          : `Could not download video for asset ${assetId}.`,
+        { retryable: true, cause: error },
+      );
+    }
+    if (received === 0) {
+      throw new UpstreamError('immich', 'protocol', `Immich returned an empty video for asset ${assetId}.`);
+    }
+    return { bytes: received };
   }
 
   async lockAssets(ids) {

@@ -1,6 +1,6 @@
 {
   "name": "vaultsweep",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Private NSFW review queue for Immich, powered by a local OpenAI-compatible vision model.",
